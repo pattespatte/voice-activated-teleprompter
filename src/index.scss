@@ -1282,6 +1282,12 @@ textarea:focus {
   &.hide-chords ruby rt {
     display: none;
   }
+
+  /* Chord-only lines ([G] [C/G] [G]) have no lyric text to keep — drop the
+     whole line instead of leaving a near-blank, double-height residue. */
+  &.hide-chords .chord-only {
+    display: none;
+  }
 }
 
 /* Responsive markdown styles */

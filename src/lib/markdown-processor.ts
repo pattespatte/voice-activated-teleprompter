@@ -475,6 +475,11 @@ const stripChordProDirectives = (content: string): string => {
 
     // --- SHOW: environment openers ---
     if (isEnvironmentOpener(directive)) {
+      // A bare {sot} block is an unlabeled instrumental snippet — usually one
+      // of several per song — so a generated "Tab" heading per block is noise.
+      // Only an explicit label renders a heading for tab environments.
+      if (directive === 'start_of_tab' && !trimmedLabel) continue
+
       const headerLabel =
         trimmedLabel ||
         ENVIRONMENT_DEFAULT_LABELS[directive] ||
@@ -720,7 +725,17 @@ const processChords = (content: string): string => {
       result += emitPendingChordRubys()
     }
 
-    processedLines.push(hasChords ? `<span class="has-chords">${result}</span>` : line)
+    if (!hasChords) {
+      processedLines.push(line)
+      continue
+    }
+    // A line of only [chord] tokens renders as bare chord rubys; mark it so
+    // "hide chords" can drop the whole (otherwise near-blank, double-height)
+    // line instead of leaving whitespace residue.
+    const chordOnly = line.replace(CHORD_STRIP_REGEX, '').trim() === ''
+    processedLines.push(
+      `<span class="has-chords${chordOnly ? ' chord-only' : ''}">${result}</span>`,
+    )
   }
 
   return processedLines.join('\n')
