@@ -8,7 +8,15 @@ All three paths funnel into the same slice actions:
 
 - Manual edit — paste/type into the content area (Edit mode)
 - File upload — `NavBar` file input, read via `FileReader`
-- URL load — `loadContentFromUrl` thunk (`src/app/thunks.ts`), shared by the "Load from URL" button and the `?content=<url>` query-param auto-load on mount. Validates the scheme is `http(s)`, fetches, infers markdown from the pathname (`.md`/`.markdown`), dispatches `setContent` + `resetTranscriptionIndices`. On failure (bad scheme, HTTP non-2xx, CORS/network) dispatches `setUrlLoadError`, surfaced by `UrlLoadErrorBanner.tsx` as a dismissable `role="alert"` banner. Query param stays in the address bar on success (shareable). Returns `Promise<string | null>`: `null` = success, error string = failure, so callers don't need a racy selector read.
+- URL load — `loadContentFromUrl` thunk (`src/app/thunks.ts`), shared by the "From URL" choice in the Open sheet and the `?content=<url>` query-param auto-load on mount. Validates the scheme is `http(s)`, fetches, infers markdown from the pathname (`.md`/`.markdown`), dispatches `setContent` + `resetTranscriptionIndices`. On failure (bad scheme, HTTP non-2xx, CORS/network) dispatches `setUrlLoadError`, surfaced by `UrlLoadErrorBanner.tsx` as a dismissable `role="alert"` banner. Query param stays in the address bar on success (shareable). Returns `Promise<string | null>`: `null` = success, error string = failure, so callers don't need a racy selector read.
+
+File upload and URL load share one entry point: the navbar's **Open** button shows a sheet with "From device" (clicks the hidden `<input type="file">`, which opens the system file picker on Android, iOS and desktop) and "From URL" (reveals the URL field). `.md`/`.markdown` load as markdown, other files as plain text.
+
+## Navbar menu
+
+- The hamburger toggles `.navbar-menu` between open and closed; `src/lib/use-collapsible.ts` animates the height with the Web Animations API and manages `display` inline while animating, so the closed state is genuinely `display: none`.
+- The menu starts open on desktop (≥769px) and closed on phones. It collapses after a file/URL load or after saving an edit.
+- On phones (≤768px) the menu sits in the navbar's flow, so an open menu pushes the content down instead of covering it; `.content-area` fills the remaining height (`flex: 1`).
 
 ## Processing pipeline
 
@@ -46,7 +54,8 @@ All three paths funnel into the same slice actions:
 - `src/app/store.ts` — `combineSlices` store; sets `window.__store__` for console testing
 - `src/app/thunks.ts` — start/stop recognition thunks, `loadContentFromUrl`
 - `src/app/hooks.ts` — pre-typed `useAppDispatch`/`useAppSelector`
-- `src/features/navbar/` — `NavBar.tsx` (controls/settings UI, `?content=` auto-load on mount), `navbarSlice.ts` (playback status, edit mode, font size, scroll offset, language, translation settings, `urlLoadError`), `UrlLoadErrorBanner.tsx`
+- `src/features/navbar/` — `NavBar.tsx` (controls/settings UI, Open sheet, `?content=` auto-load on mount), `navbarSlice.ts` (playback status, edit mode, font size, scroll offset, language, translation settings, `urlLoadError`), `UrlLoadErrorBanner.tsx`
+- `src/lib/use-collapsible.ts` — height animation for the navbar menu
 - `src/features/content/` — `Content.tsx` (display, scrolling, ℹ metadata popover), `contentSlice.ts` (raw text, speech status, transcript index, tokens, translatable placeholder text), `ChordProConfirmBanner.tsx`
 - `src/features/debug/` — `DebugPanel.tsx`, `debugSlice.ts` (dev tool for simulating speech input)
 - `src/index.scss` — hand-written Bulma-style SCSS

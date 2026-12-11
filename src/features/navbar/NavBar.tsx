@@ -40,8 +40,12 @@ export const NavBar = () => {
   // the initial placeholder text. It auto-collapses once content is loaded
   // or edited (see handleFileUpload / handleUrlLoad / toggleEdit save path),
   // and the user can always toggle it manually via the burger button.
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(true)
+  // On phone-width screens it starts closed: an open menu would cover the text.
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(
+    () => window.matchMedia("(min-width: 769px)").matches,
+  )
   const [isSpeechSupported, setIsSpeechSupported] = useState(true)
+  const [isSheetOpen, setIsSheetOpen] = useState(false)
   const [showUrlInput, setShowUrlInput] = useState(false)
   const [urlInput, setUrlInput] = useState("")
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -81,6 +85,16 @@ export const NavBar = () => {
     })
   }, [dispatch])
 
+  // Escape closes the Open sheet, like the backdrop does.
+  useEffect(() => {
+    if (!isSheetOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsSheetOpen(false)
+    }
+    document.addEventListener("keydown", onKeyDown)
+    return () => document.removeEventListener("keydown", onKeyDown)
+  }, [isSheetOpen])
+
   const toggleMobileMenu = () => {
     // Stop the teleprompter if it's currently playing
     if (status === "started") {
@@ -97,7 +111,7 @@ export const NavBar = () => {
     const reader = new FileReader()
     reader.onload = (e) => {
       const content = e.target?.result as string
-      const isMarkdown = file.name.toLowerCase().endsWith('.md')
+      const isMarkdown = /\.(md|markdown)$/.test(file.name.toLowerCase())
       dispatch(setContent({ content, isMarkdown }))
       dispatch(resetTranscriptionIndices())
       // Collapse the toolbar to give the freshly loaded text room.
@@ -209,14 +223,16 @@ export const NavBar = () => {
                 <button
                   type="button"
                   className="button is-medium has-text-white"
-                  onClick={() => fileInputRef.current?.click()}
-                  title="Upload text file"
-                  aria-label="Upload text file"
+                  onClick={() => setIsSheetOpen(true)}
+                  title="Open"
+                  aria-label="Open a file or URL"
+                  aria-haspopup="dialog"
+                  aria-expanded={isSheetOpen}
                 >
                   <span className="icon">
-                    ⬆
+                    📂
                   </span>
-                  <span className="is-hidden-mobile">Upload</span>
+                  <span className="is-hidden-mobile">Open</span>
                 </button>
                 <button
                   type="button"
@@ -235,27 +251,58 @@ export const NavBar = () => {
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".txt,text/plain,.md,text/markdown"
+                  accept=".txt,.md,.markdown,text/plain,text/markdown"
                   onChange={handleFileUpload}
                   style={{ display: "none" }}
                   aria-hidden="true"
                   tabIndex={-1}
                 />
-                <button
-                  type="button"
-                  className="button is-medium has-text-white"
-                  onClick={() => {
-                    setShowUrlInput(!showUrlInput)
-                    if (!showUrlInput) setTimeout(() => urlInputRef.current?.focus(), 50)
-                  }}
-                  title="Load from URL"
-                  aria-label="Load from URL"
-                >
-                  <span className="icon">
-                    🔗
-                  </span>
-                  <span className="is-hidden-mobile">URL</span>
-                </button>
+                {/* Device files and URLs share one entry point: a bottom sheet
+                    picked from the Open button. "From device" opens the system
+                    file picker through the hidden input above, which works on
+                    Android, iOS and desktop alike. */}
+                {isSheetOpen && (
+                  <div className="open-sheet-backdrop" onClick={() => setIsSheetOpen(false)}>
+                    <div
+                      className="open-sheet"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-label="Open content"
+                      onClick={e => e.stopPropagation()}
+                    >
+                      <button
+                        type="button"
+                        className="button is-light open-sheet-item"
+                        onClick={() => {
+                          setIsSheetOpen(false)
+                          fileInputRef.current?.click()
+                        }}
+                        title="Upload text file"
+                      >
+                        <span className="icon">
+                          📄
+                        </span>
+                        From device
+                        <span className="is-sr-only">(.md or .txt file)</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="button is-light open-sheet-item"
+                        onClick={() => {
+                          setIsSheetOpen(false)
+                          setShowUrlInput(true)
+                          setTimeout(() => urlInputRef.current?.focus(), 50)
+                        }}
+                        title="Load from URL"
+                      >
+                        <span className="icon">
+                          🔗
+                        </span>
+                        From URL
+                      </button>
+                    </div>
+                  </div>
+                )}
                 {showUrlInput && (
                   <div className="navbar-item url-input-container">
                     <input

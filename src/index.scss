@@ -542,8 +542,11 @@ body {
   }
 }
 
+// Fills whatever height the navbar leaves (the app is a column flexbox), so
+// the content area follows the navbar's real height at every breakpoint.
 .content-area {
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   position: relative;
 }
 
@@ -751,16 +754,13 @@ div.content {
       font-size: 1.2em;
     }
 
+    // The menu sits in the navbar's flow on small screens, so an open menu
+    // pushes the text down instead of covering it. Tall menus scroll.
     .navbar-menu {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
+      max-height: calc(100dvh - 4rem);
+      overflow-y: auto;
       background-color: hsl(221, 14%, 4%);
       border-top: 1px solid hsl(221, 14%, 21%);
-      // The collapse animation (max-height + overflow) is inherited from the
-      // base .navbar-menu rule; this override only repositions the menu as an
-      // overlay below the navbar on small screens.
     }
 
     .navbar-end {
@@ -838,11 +838,6 @@ div.content {
         }
       }
     }
-  }
-
-  .content-area {
-    height: calc(100vh - 60px);
-    height: calc(100dvh - 60px);
   }
 }
 
@@ -991,11 +986,6 @@ input[type="range"] {
         }
       }
     }
-  }
-
-  .content-area {
-    height: calc(100vh - 50px);
-    height: calc(100dvh - 50px);
   }
 }
 
@@ -1246,10 +1236,12 @@ textarea:focus {
   p {
     margin: 0.3em 0;
     color: hsl(221, 14%, 100%);
-    // pre-wrap preserves source spacing within a line but lets long lines
-    // soft-wrap instead of overflowing the viewport. Chords ride on <ruby>
+    // break-spaces preserves source spacing within a line but lets long lines
+    // soft-wrap instead of overflowing the viewport. Unlike pre-wrap it also
+    // wraps inside the runs of spaces that chord rows use for alignment, which
+    // pre-wrap leaves unbreakable on a narrow screen. Chords ride on <ruby>
     // elements, so they stay attached to their words across wraps.
-    white-space: pre-wrap;
+    white-space: break-spaces;
     line-height: 1.3;
   }
 
@@ -1319,6 +1311,36 @@ textarea:focus {
       }
     }
   }
+}
+
+/* Open sheet: one entry point for loading from the device or a URL */
+.open-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.open-sheet {
+  width: 100%;
+  max-width: 28rem;
+  padding: 1rem;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  background-color: hsl(221, 14%, 12%);
+  border: 1px solid hsl(221, 14%, 29%);
+  border-radius: 12px 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.open-sheet-item {
+  justify-content: flex-start;
+  min-height: 48px;
+  font-size: 1.1rem;
 }
 
 /* Debug panel styles */

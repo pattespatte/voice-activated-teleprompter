@@ -2,6 +2,10 @@ import { useEffect, useRef } from "react"
 
 const DURATION_MS = 250
 
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
 /**
  * Animates an element's height between collapsed (display:none) and expanded
  * (height:auto) states. Returns a ref to attach to the collapsible element.
@@ -14,7 +18,11 @@ const DURATION_MS = 250
  *
  * The element must start with a CSS rule that hides it when closed (e.g.
  * `display: none` without an `.is-active` class); this hook only runs the
- * transition between the two states and sets the terminal `display` value.
+ * transition between the two states. The animation uses the Web Animations
+ * API rather than a CSS transition + `transitionend`: React commits the class
+ * change before this effect runs (on close the element is already display:none,
+ * so a transition would never fire), and a `transitionend` listener that never
+ * fires would linger and close the menu again on the next open.
  */
 export const useCollapsible = (isOpen: boolean) => {
   const ref = useRef<HTMLElement | null>(null)
@@ -26,57 +34,43 @@ export const useCollapsible = (isOpen: boolean) => {
     const el = ref.current
     if (!el) return
 
-    if (isOpen) {
-      // Initial open: CSS alone renders the menu; nothing to animate.
-      if (isFirstRender.current) {
-        isFirstRender.current = false
-        return
-      }
+    if (isFirstRender.current) {
       isFirstRender.current = false
-    } else {
-      isFirstRender.current = false
+      if (isOpen) return
     }
 
-    // Cancel any in-flight transition so rapid toggles don't fight each other.
-    if (el.getAnimations) {
-      el.getAnimations().forEach(a => a.cancel())
+    // Inline display keeps the element rendered while it animates; cleared at
+    // the end so the CSS class (is-active) decides the resting state.
+    const settle = () => {
+      el.style.display = ""
+      el.style.height = ""
+      el.style.overflow = ""
     }
 
-    if (isOpen) {
-      // Expanding: display:flex first so layout has a measurable height, then
-      // animate from 0 → scrollHeight, then release to height:auto.
-      el.style.display = "flex"
-      const targetHeight = el.scrollHeight
-      el.style.height = "0px"
-      // Force a reflow so the browser registers the 0px start before transitioning.
-      void el.offsetHeight
-      el.style.transition = `height ${DURATION_MS}ms ease`
-      el.style.height = `${targetHeight}px`
+    if (prefersReducedMotion() || typeof el.animate !== "function") {
+      settle()
+      return
+    }
 
-      const onEnd = () => {
-        el.style.transition = ""
-        el.style.height = ""
-        el.style.overflow = ""
-        el.removeEventListener("transitionend", onEnd)
-      }
-      el.addEventListener("transitionend", onEnd, { once: true })
-    } else {
-      // Collapsing: fix the current height first (so we have a concrete start
-      // value to animate from), then transition to 0, then display:none.
-      el.style.height = `${el.scrollHeight}px`
-      el.style.overflow = "hidden"
-      void el.offsetHeight
-      el.style.transition = `height ${DURATION_MS}ms ease`
-      el.style.height = "0px"
+    // Expanding: measure at height:auto, then animate 0 → resting height.
+    // Collapsing: fix the current height, then animate → 0 before hiding.
+    el.style.display = "flex"
+    el.style.height = "auto"
+    // The resting height honors any CSS max-height on the element, unlike
+    // scrollHeight (a menu taller than its max-height must not animate past it).
+    const targetHeight = el.getBoundingClientRect().height
+    el.style.overflow = "hidden"
+    const animation = el.animate(
+      isOpen
+        ? [{ height: "0px" }, { height: `${targetHeight}px` }]
+        : [{ height: `${targetHeight}px` }, { height: "0px" }],
+      { duration: DURATION_MS, easing: "ease" },
+    )
+    animation.finished.then(settle, () => {})
 
-      const onEnd = () => {
-        el.style.display = "none"
-        el.style.transition = ""
-        el.style.height = ""
-        el.style.overflow = ""
-        el.removeEventListener("transitionend", onEnd)
-      }
-      el.addEventListener("transitionend", onEnd, { once: true })
+    // Cancel any in-flight animation so rapid toggles don't fight each other.
+    return () => {
+      animation.cancel()
     }
   }, [isOpen])
 

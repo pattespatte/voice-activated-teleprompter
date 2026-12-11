@@ -37,6 +37,7 @@ Was blind, but now I see.
 
     // The navbar menu starts open. Click Upload (toolbar buttons are already
     // visible) — uploading also auto-collapses the menu to give the text room.
+    await page.locator('button[title="Open"]').click()
     await page.locator('button[title="Upload text file"]').click();
     await page.waitForTimeout(500);
 
@@ -118,6 +119,7 @@ Amazing grace how sweet the sound`;
     });
 
     // The navbar menu starts open; click Upload (auto-collapses the menu).
+    await page.locator('button[title="Open"]').click()
     await page.locator('button[title="Upload text file"]').click();
     await page.waitForTimeout(500);
 
