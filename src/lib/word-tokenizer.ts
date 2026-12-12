@@ -19,10 +19,10 @@ export const tokenize = (text: string | null) => {
     let inToken
 
     // Special case for text within between [ and ], which I use as hints in my teleprompter text
-    if (s === "[") {
+    if (s === "[" && text.substring(i).indexOf("]") > 0) {
+      // Bracketed hint with a closing bracket: consume it as one unit
       const hintLength = text.substring(i).indexOf("]")
-      s =
-        hintLength > 0 ? text.substring(i, i + hintLength + 1) : s.substring(i)
+      s = text.substring(i, i + hintLength + 1)
       inToken = false
     } else {
       inToken = /[A-Za-zÀ-ÿА-Яа-я0-9_]/.test(s)
