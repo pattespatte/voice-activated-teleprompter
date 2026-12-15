@@ -103,6 +103,12 @@ export default [
         afterEach: 'readonly',
         beforeAll: 'readonly',
         afterAll: 'readonly',
+        // Browser globals used inside page.evaluate()/addInitScript() callbacks
+        window: 'readonly',
+        document: 'readonly',
+        navigator: 'readonly',
+        Event: 'readonly',
+        EventTarget: 'readonly',
       },
     },
   },

@@ -12,6 +12,7 @@ import {
 } from "../features/content/contentSlice"
 import SpeechRecognizer from "../lib/speech-recognizer"
 import { computeSpeechRecognitionTokenIndex } from "../lib/speech-matcher"
+import { acquireWakeLock, releaseWakeLock } from "../lib/wake-lock"
 
 let speechRecognizer: SpeechRecognizer | null = null
 
@@ -72,6 +73,9 @@ let recentFinalWords: string[] = []
 
 export const startTeleprompter = (): AppThunk => (dispatch, getState) => {
   dispatch(start())
+  // Keep the screen on while playing (also in manual mode, when speech
+  // recognition is unsupported and we return early below).
+  void acquireWakeLock()
   recentFinalWords = []
 
   const { language } = getState().navbar
@@ -135,6 +139,7 @@ export const startTeleprompter = (): AppThunk => (dispatch, getState) => {
 }
 
 export const stopTeleprompter = (): AppThunk => dispatch => {
+  void releaseWakeLock()
   if (speechRecognizer !== null) {
     speechRecognizer.stop()
     speechRecognizer = null

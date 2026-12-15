@@ -14,7 +14,7 @@ Julien's intro:
 
 ## Install as an app (PWA)
 
-The live demo is a Progressive Web App: on Chrome/Edge use the install icon in the address bar (or the browser menu's "Install app"), and on iOS Safari use Share → "Add to Home Screen". It then launches fullscreen like a native app and can be reopened offline — the app shell is cached by the service worker, and online visits always load the latest deploy. Note that speech recognition itself still needs a network connection in Chrome, so offline launches are for viewing/manual scrolling only.
+The live demo is a Progressive Web App: on Chrome/Edge use the install icon in the address bar (or the browser menu's "Install app"), and on iOS Safari use Share → "Add to Home Screen". It then launches fullscreen like a native app and can be reopened offline — the app shell is cached by the service worker, and online visits always load the latest deploy. Note that speech recognition itself still needs a network connection in Chrome, so offline launches are for viewing/manual scrolling only. While playing, a screen wake lock keeps the display on so the phone does not sleep mid-song; it is released when you stop.
 
 ## The added features
 
