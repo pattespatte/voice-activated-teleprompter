@@ -12,6 +12,10 @@ Julien's intro:
 
 **Instructions:** Once you've opened the live demo, click on the `Edit` button in the toolbar. Paste your script into the content area and click on the `Edit` button again to validate. Then, click on the `Play` button in the toolbar and start reading your script. If you need to take a break, you can click on the `Stop` button at any time, and then later resume the transcription by clicking on the `Play` button again. You can also click on individual words in your script to reset the transcription to a specific index in case you need to re-read a section of your script.
 
+## Install as an app (PWA)
+
+The live demo is a Progressive Web App: on Chrome/Edge use the install icon in the address bar (or the browser menu's "Install app"), and on iOS Safari use Share → "Add to Home Screen". It then launches fullscreen like a native app and can be reopened offline — the app shell is cached by the service worker, and online visits always load the latest deploy. Note that speech recognition itself still needs a network connection in Chrome, so offline launches are for viewing/manual scrolling only.
+
 ## The added features
 
 ![voice-activated-teleprompter-with-new-features](./voice-activated-teleprompter-with-new-features.webp)

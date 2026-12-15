@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Voice-activated teleprompter: Vite + React 19 + Redux Toolkit + TypeScript SPA that auto-scrolls text as you read aloud via the Web Speech API. Based on [Julien Lecomte's original](https://github.com/jlecomte/voice-activated-teleprompter). Production build = one self-contained HTML file.
+Voice-activated teleprompter: Vite + React 19 + Redux Toolkit + TypeScript SPA that auto-scrolls text as you read aloud via the Web Speech API. Based on [Julien Lecomte's original](https://github.com/jlecomte/voice-activated-teleprompter). Production build = one self-contained HTML file, plus the `public/` PWA assets (`manifest.webmanifest`, `sw.js`, `icons/`) copied verbatim to `dist/`.
 
 ## Commands
 
