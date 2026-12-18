@@ -21,14 +21,14 @@ const DIRECTIVE_REGEX = /^\s*\{(\w[\w-]*)\s*(?::\s*(.*?))?\s*\}\s*$/m
 /**
  * Strips YAML frontmatter (---...---) from content
  */
-export const stripFrontmatter = (content: string): string => {
+const stripFrontmatter = (content: string): string => {
   return content.replace(FRONTMATTER_REGEX, '')
 }
 
 /**
  * Parses YAML frontmatter into a key-value object
  */
-export const parseFrontmatter = (content: string): Record<string, string> => {
+const parseFrontmatter = (content: string): Record<string, string> => {
   const match = content.match(FRONTMATTER_REGEX)
   if (!match) return {}
 
@@ -306,7 +306,7 @@ const parseKwargs = (src: string): Record<string, string> => {
  * collects every occurrence (newline-joined) so mid-song performance cues are
  * not lost when hidden from the reading view.
  */
-export const parseChordProDirectives = (content: string): Record<string, string> => {
+const parseChordProDirectives = (content: string): Record<string, string> => {
   const meta: Record<string, string> = {}
   const lines = content.split('\n')
 
@@ -567,36 +567,6 @@ export const hasChordProOrFrontmatter = (content: string): boolean => {
     || DIRECTIVE_REGEX.test(stripFrontmatter(content))
     || CHORD_REGEX.test(content)
   )
-}
-
-/**
- * Converts markdown content to HTML for display
- */
-export const markdownToHtml = async (content: string): Promise<string> => {
-  try {
-    const result = await marked(processForDisplay(content))
-    return result
-  } catch (error) {
-    if (process.env.NODE_ENV === "development") {
-      console.error("Error parsing markdown:", error)
-    }
-    return content
-  }
-}
-
-/**
- * Synchronous version of markdownToHtml for backward compatibility
- */
-export const markdownToHtmlSync = (content: string): string => {
-  try {
-    const processedContent = processChords(processForDisplay(content))
-    return marked.parse(processedContent) as string
-  } catch (error) {
-    if (process.env.NODE_ENV === "development") {
-      console.error("Error parsing markdown:", error)
-    }
-    return content
-  }
 }
 
 /**

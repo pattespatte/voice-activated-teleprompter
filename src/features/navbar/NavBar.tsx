@@ -203,7 +203,7 @@ export const NavBar = () => {
           <div className="title">
             <div className="is-hidden-mobile">Voice-Activated Teleprompter</div>
             <div className="is-hidden-desktop">Teleprompter</div>
-            <div className="is-size-6 is-hidden-mobile first">
+            <div className="is-size-6 is-hidden-mobile">
               <a href="https://github.com/jlecomte/voice-activated-teleprompter" className="has-text-weight-normal">Based on original code by Julien Lecomte</a>
             </div>
           </div>

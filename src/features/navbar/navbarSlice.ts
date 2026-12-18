@@ -1,7 +1,7 @@
 import type { PayloadAction } from "@reduxjs/toolkit"
 import { createAppSlice } from "../../app/createAppSlice"
 
-export interface NavBarSliceState {
+interface NavBarSliceState {
   status: "editing" | "started" | "stopped"
   fontSize: number
   margin: number

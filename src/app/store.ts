@@ -17,9 +17,9 @@ const rootReducer = combineSlices(navbarSlice, contentSlice, ...devSlices)
 // Infer the `RootState` type from the root reducer
 export type RootState = ReturnType<typeof rootReducer>
 
-// The store setup is wrapped in `makeStore` to allow reuse
-// when setting up tests that need the same store config
-export const makeStore = (preloadedState?: Partial<RootState>) => {
+// Store factory: the singleton `store` below is what the app uses, and
+// `window.__store__` exposes it for console testing (see README).
+const makeStore = (preloadedState?: Partial<RootState>) => {
   const store = configureStore({
     reducer: rootReducer,
     preloadedState,
@@ -35,7 +35,7 @@ export const store = makeStore()
 ;(window as unknown as { __store__: typeof store }).__store__ = store
 
 // Infer the type of `store`
-export type AppStore = typeof store
+type AppStore = typeof store
 
 // Infer the `AppDispatch` type from the store itself
 export type AppDispatch = AppStore["dispatch"]

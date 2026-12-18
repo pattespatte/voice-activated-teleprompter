@@ -4,7 +4,7 @@ import { type TextElement, tokenize } from "../../lib/word-tokenizer"
 import { isMarkdownContent, markdownToHtmlWithWordSpans, stripMarkdown } from "../../lib/markdown-processor"
 import { toggleEdit, SUPPORTED_LOCALES } from "../navbar/navbarSlice"
 
-export interface ContentSliceState {
+interface ContentSliceState {
   rawText: string
   textElements: TextElement[]
   finalTranscriptIndex: number
@@ -171,8 +171,6 @@ export const contentSlice = createAppSlice({
     selectInterimTranscriptIndex: state => state.interimTranscriptIndex,
     selectIsMarkdown: state => state.isMarkdown,
     selectProcessedHtml: state => state.processedHtml,
-    selectChordProRejected: state => state.chordProRejected,
-    selectChordProDismissed: state => state.chordProDismissed,
   },
 })
 
@@ -193,6 +191,4 @@ export const {
   selectInterimTranscriptIndex,
   selectIsMarkdown,
   selectProcessedHtml,
-  selectChordProRejected,
-  selectChordProDismissed,
 } = contentSlice.selectors

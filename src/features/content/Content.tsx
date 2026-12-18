@@ -67,8 +67,7 @@ export const Content = () => {
   // Track previous transcript index to detect click jumps (backward navigation)
   const prevTranscriptIndexRef = useRef<number>(-1);
 
-  // Track last highlighted index for efficient markdown highlighting updates
-  const lastHighlightedIndexRef = useRef<number>(-1);
+  // Highest index highlighted so far — enables additive-only markdown highlighting
   const maxEverHighlightedRef = useRef<number>(-1);
   const prevFinalIndexRef = useRef<number>(-1);
   const prevInterimIndexRef = useRef<number>(-1);
@@ -223,7 +222,6 @@ export const Content = () => {
     const newMax = Math.max(maxEverHighlightedRef.current, highlightUpTo)
     const oldMax = maxEverHighlightedRef.current
     maxEverHighlightedRef.current = newMax
-    lastHighlightedIndexRef.current = highlightUpTo
 
     const container = containerRef.current
     const highlightThreshold = newMax + 1
