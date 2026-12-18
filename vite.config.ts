@@ -13,38 +13,10 @@ function fixStyleCrossorigin(): Plugin {
         if (fileName.endsWith('.html') && chunk.type === 'asset') {
           if (typeof chunk.source === 'string') {
             // Remove crossorigin attribute from style elements
-            let fixedSource = chunk.source.replace(
+            chunk.source = chunk.source.replace(
               /<style([^>]*?)\s+crossorigin(?:="[^"]*")?([^>]*?)>/g,
               '<style$1$2>'
             );
-
-            // Fix invalid CSS padding values
-            fixedSource = fixedSource.replace(
-              /padding:\s*auto\s*!important/g,
-              'padding: 0 !important'
-            );
-
-            fixedSource = fixedSource.replace(
-              /padding-top:\s*auto\s*!important/g,
-              'padding-top: 0 !important'
-            );
-
-            fixedSource = fixedSource.replace(
-              /padding-right:\s*auto\s*!important/g,
-              'padding-right: 0 !important'
-            );
-
-            fixedSource = fixedSource.replace(
-              /padding-bottom:\s*auto\s*!important/g,
-              'padding-bottom: 0 !important'
-            );
-
-            fixedSource = fixedSource.replace(
-              /padding-left:\s*auto\s*!important/g,
-              'padding-left: 0 !important'
-            );
-
-            chunk.source = fixedSource;
           }
         }
       }
