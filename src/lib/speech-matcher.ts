@@ -41,7 +41,6 @@ const findBestMatch = (
     const reference_substring = reference_tokens
       .slice(start, start + windowLen)
       .reduce((acc, tok) => acc + " " + tok.value, "")
-      .replace(/\s+/, " ")
       .trim()
     const dist = levenshteinDistance(comparison_string, reference_substring)
     distances.push(dist)
@@ -58,7 +57,6 @@ const findBestMatch = (
     const prefix = reference_tokens
       .slice(0, len)
       .reduce((acc, tok) => acc + " " + tok.value, "")
-      .replace(/\s+/, " ")
       .trim()
     const dist = levenshteinDistance(comparison_string, prefix)
     distances.push(dist)
@@ -136,7 +134,6 @@ export const computeSpeechRecognitionTokenIndex = (
 
   const comparison_string = recognized_tokens
     .reduce((acc, tok) => acc + " " + tok.value, "")
-    .replace(/\s+/, " ")
     .trim()
 
   if (debug) {

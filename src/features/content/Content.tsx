@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
+import type { TextElement } from "../../lib/word-tokenizer"
 import { escape } from "html-escaper"
 import { useAppDispatch, useAppSelector } from "../../app/hooks"
 import { setContent, setFinalTranscriptIndex, setInterimTranscriptIndex } from "./contentSlice"
@@ -23,6 +24,16 @@ import {
 } from "./contentSlice"
 
 import { startTeleprompter, stopTeleprompter } from "../../app/thunks"
+
+// Plain-text word spacing: tokens get side margins so words read apart,
+// quotes tuck in beside their word, everything else sits flush.
+const spanMargin = (textElement: TextElement): string => {
+  if (textElement.value.includes("\n")) return "0"
+  if (textElement.type === "TOKEN") return "0 .25rem"
+  if (textElement.value === ' "') return "0 -.25rem 0 .25rem"
+  if (textElement.value === '" ') return "0 .25rem 0 -.25rem"
+  return "0"
+}
 
 export const Content = () => {
   const dispatch = useAppDispatch()
@@ -447,13 +458,7 @@ export const Content = () => {
                   }
                   style={{
                     display: textElement.value.includes('\n') ? "inline" : "inline-block",
-                    margin: (() => {
-                      if (textElement.value.includes('\n')) return "0";
-                      if (textElement.type === "TOKEN") return "0 .25rem";
-                      if (textElement.value === ' "') return "0 -.25rem 0 .25rem"; // Small margin for spaces
-                      if (textElement.value === '" ') return "0 .25rem 0 -.25rem"; // Small margin for spaces
-                      return "0"; // No margin for punctuation and quotes
-                    })(),
+                    margin: spanMargin(textElement),
                     cursor: 'pointer',
                   }}
                   {...itemProps}

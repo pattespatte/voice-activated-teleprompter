@@ -343,7 +343,7 @@ export const NavBar = () => {
                   <span className="icon">
                     {showChords ? "♪" : "♯"}
                   </span>
-                  <span className="is-hidden-mobile">{showChords ? "Chords" : "Chords"}</span>
+                  <span className="is-hidden-mobile">Chords</span>
                 </button>
               </>
             ) : null}
