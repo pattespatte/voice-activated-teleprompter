@@ -28,7 +28,7 @@ Playwright's default `testMatch` is `*.spec.*`; `test/test-*.js` are plain scrip
 | `debug-scrolling.js` | Root one-off scroll-debugging script; contains a third drifted `tokenize` copy. Referenced nowhere. knip: unused file. |
 | `donate.png` | Zero references repo-wide (grep; only eslint's own donate URLs inside `package-lock.json`). Leftover from upstream's donate button, never wired. |
 | `.eslintrc.json` | Legacy config, unused under ESLint 9 flat config (AGENTS.md documents this); references `eslint-config-react-app` + `eslint-plugin-react`, which are not even installed (knip/depcheck: "missing dependencies"). Deleting it clears both knip findings. |
-| `content/amazing-grace.txt`, `content/keynote-demo.txt`, `content/spoken-word.txt` | Older plain-text duplicates of the `.md` versions; referenced only by the dead debug scripts. **User decision 2026-12-18: delete.** `content/public-domain/amazing-grace.md` stays — `test/url-param-load.spec.js` fetches its GitHub raw URL. |
+| `content/public-domain/amazing-grace.txt`, `content/speeches/keynote-demo.txt`, `content/poetry/spoken-word.txt` | Older plain-text duplicates of the `.md` versions; referenced only by the dead debug scripts. **User decision 2026-12-18: delete.** `content/public-domain/amazing-grace.md` stays — `test/url-param-load.spec.js` fetches its GitHub raw URL. |
 
 ### Code (high confidence, low risk — Stage B/C)
 

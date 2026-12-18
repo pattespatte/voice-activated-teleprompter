@@ -4,7 +4,7 @@ Voice-activated teleprompter: Vite + React 19 + Redux Toolkit + TypeScript SPA t
 
 ## Commands
 
-- Prefer `bun` (npm also works; repo has `package-lock.json`). Ignore `packageManager: yarn` in `package.json` — contradictory legacy metadata, no `yarn.lock` exists.
+- Prefer `bun` (npm also works; repo has `package-lock.json`).
 - `bun run dev` — Vite dev server (<http://localhost:5173>)
 - `bun run build` — type-check + single-file prod bundle · `preview` — preview prod build
 - `bun run test` — Playwright E2E (auto-starts dev server); single file: `bunx playwright test <file>`; browser: `--project=chromium|firefox|webkit`
@@ -12,7 +12,7 @@ Voice-activated teleprompter: Vite + React 19 + Redux Toolkit + TypeScript SPA t
 
 ## Hard constraints
 
-- ESLint 9 flat config (`eslint.config.js`) is active; legacy `.eslintrc.json` is unused — never rely on it.
+- ESLint 9 flat config (`eslint.config.js`) is the only lint config.
 - Never import `useSelector`/`useStore`/`useDispatch` from `react-redux`; use pre-typed `useAppDispatch`/`useAppSelector` from `src/app/hooks.ts` (ESLint-enforced).
 - **No CSS framework.** Bulma-looking classes (`is-*`, `has-*`, `navbar-*`, `button`) are hand-written SCSS in `src/index.scss` mimicking Bulma naming — do NOT install Bulma; add styles to `src/index.scss` or component SCSS.
 - PurgeCSS (prod only) strips class names that appear only in JS/TS: new dynamic classes must appear verbatim in scanned source or be added to the `safelist` in `postcss.config.mjs`, else they silently vanish in prod. `is-*` prefix is safelisted — keep new helper classes under it.
