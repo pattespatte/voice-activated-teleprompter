@@ -6,8 +6,6 @@ import { parseAllMetadata } from "../../lib/markdown-processor"
 
 import {
   selectStatus,
-  selectHorizontallyFlipped,
-  selectVerticallyFlipped,
   selectFontSize,
   selectMargin,
   selectOpacity,
@@ -35,8 +33,6 @@ export const Content = () => {
   const opacity = useAppSelector(selectOpacity)
   const scrollOffset = useAppSelector(selectScrollOffset)
   const showChords = useAppSelector(selectShowChords)
-  const horizontallyFlipped = useAppSelector(selectHorizontallyFlipped)
-  const verticallyFlipped = useAppSelector(selectVerticallyFlipped)
   const rawText = useAppSelector(selectRawText)
   const textElements = useAppSelector(selectTextElements)
   const finalTranscriptIndex = useAppSelector(selectFinalTranscriptIndex)
@@ -401,7 +397,6 @@ export const Content = () => {
           style={{
             ...style,
             opacity: opacity / 100,
-            transform: `scale(${horizontallyFlipped ? "-1" : "1"}, ${verticallyFlipped ? "-1" : "1"})`,
             userSelect: 'none',
             WebkitUserSelect: 'none',
             MozUserSelect: 'none',

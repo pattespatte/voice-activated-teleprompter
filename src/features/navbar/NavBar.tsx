@@ -8,8 +8,6 @@ import { useCollapsible } from "../../lib/use-collapsible"
 
 import {
   toggleEdit,
-  // flipHorizontally,
-  // flipVertically,
   setFontSize,
   setMargin,
   setOpacity,
@@ -17,8 +15,6 @@ import {
   setLanguage,
   toggleChords,
   selectStatus,
-  // selectHorizontallyFlipped,
-  // selectVerticallyFlipped,
   selectFontSize,
   selectMargin,
   selectOpacity,
@@ -58,8 +54,6 @@ export const NavBar = () => {
   const margin = useAppSelector(selectMargin)
   const opacity = useAppSelector(selectOpacity)
   const scrollOffset = useAppSelector(selectScrollOffset)
-  // const horizontallyFlipped = useAppSelector(selectHorizontallyFlipped)
-  // const verticallyFlipped = useAppSelector(selectVerticallyFlipped)
   const language = useAppSelector(selectLanguage)
   const showChords = useAppSelector(selectShowChords)
   // The debug slice is dev-only (tree-shaken from production builds), so guard
@@ -327,31 +321,6 @@ export const NavBar = () => {
                     </button>
                   </div>
                 )}
-                {/* Flip buttons commented out as they are not needed */}
-                {/* <button
-                  className={`button ${horizontallyFlipped ? "horizontally-flipped" : ""}`}
-                  disabled={status !== "stopped"}
-                  onClick={() => dispatch(flipHorizontally())}
-                  title="Flip Text Horizontally"
-                  aria-label="Flip text horizontally"
-                >
-                  <span className="icon is-small">
-                    ↔
-                  </span>
-                  <span className="is-sr-only">Flip Horizontal</span>
-                </button>
-                <button
-                  className={`button ${verticallyFlipped ? "vertically-flipped" : ""}`}
-                  disabled={status !== "stopped"}
-                  onClick={() => dispatch(flipVertically())}
-                  title="Flip Text Vertically"
-                  aria-label="Flip text vertically"
-                >
-                  <span className="icon is-small">
-                    ↕
-                  </span>
-                  <span className="is-sr-only">Flip Vertical</span>
-                </button> */}
                 <button
                   type="button"
                   className="button is-medium has-text-white"
