@@ -11,6 +11,12 @@ $red: hsl(348, 100%, 70%);
 $yellow: hsl(42, 100%, 53%);
 $green: hsl(153, 53%, 53%);
 $cyan: hsl(198, 100%, 70%);
+// Hover tint for links and the ℹ button: lighter than the resting $cyan so
+// hover still reads as a change (yellow is no longer a hover colour).
+$cyan-light: hsl(198, 100%, 84%);
+// Spotify green for the play button and the ChordPro banner's "Correct" button.
+$play: #1db954;
+$play-hover: #1aa34a;
 
 // Border-box everywhere so width: 100% + padding can never overflow a container
 *,
@@ -26,50 +32,22 @@ $cyan: hsl(198, 100%, 70%);
   background-color: $black;
 }
 
-.is-white {
-  background-color: $white;
-}
-
-.is-light {
-  background-color: $grey-lightest;
-}
-
-.is-dark {
-  background-color: $grey-darker;
-}
-
 // Text colors
 .has-text-white {
   color: $white;
-}
-
-.has-text-black {
-  color: $black;
 }
 
 .has-text-grey {
   color: $grey;
 }
 
-.has-text-link-light {
-  color: $cyan;
-}
-
 .has-text-weight-normal {
   font-weight: normal;
-}
-
-.has-text-weight-bold {
-  font-weight: bold;
 }
 
 // Sizes
 .is-small {
   font-size: 0.75rem;
-}
-
-.is-normal {
-  font-size: 1rem;
 }
 
 .is-medium {
@@ -85,24 +63,12 @@ $cyan: hsl(198, 100%, 70%);
   line-height: 0.3rem;
 }
 
-.is-size-7 {
-  font-size: 0.7rem;
-}
-
 // Display helpers
-.is-hidden {
-  display: none;
-}
-
 .is-hidden-mobile {
   display: none;
 }
 
 .is-hidden-desktop {
-  display: none;
-}
-
-.is-hidden-tablet {
   display: none;
 }
 
@@ -124,16 +90,6 @@ $cyan: hsl(198, 100%, 70%);
   -moz-user-select: none;
   -ms-user-select: none;
   user-select: none;
-}
-
-// Active states
-.is-active {
-  // Handled by component logic
-}
-
-// Navbar specific
-.navbar.is-black {
-  background-color: $black;
 }
 
 // Buttons
@@ -165,11 +121,6 @@ $cyan: hsl(198, 100%, 70%);
     border-color: $grey;
     color: $grey;
     background-color: rgba(255, 255, 255, 0.05);
-  }
-
-  &:focus {
-    outline: 2px solid $cyan;
-    outline-offset: 2px;
   }
 
   &:disabled {
@@ -383,11 +334,6 @@ body {
   position: relative;
   border-bottom: 1px solid $grey-darker;
 
-  &.is-black {
-    background-color: $black;
-    color: $white;
-  }
-
   &.has-text-light {
     color: $grey-lightest;
   }
@@ -410,14 +356,9 @@ body {
   flex-grow: 0;
   flex-shrink: 0;
 
-  .title {
-    font-size: 2em;
-    font-weight: bold;
-    color: $grey;
-  }
-
+  // The credit link under the title shares its yellow (see .navbar .title).
   a {
-    color: $cyan;
+    color: $yellow;
     text-decoration: underline;
   }
 }
@@ -559,30 +500,24 @@ body.debug-sidebar-open .content-area {
 
 /* NavBar styles */
 
+// The title and the credit link below it take the yellow of the chords and the
+// current word; hover never uses it (see the hover rules after .markdown-content).
 .navbar .title {
   font-size: 2em;
-  color: $grey;
+  font-weight: bold;
+  color: $yellow;
 }
 
-// Play button specific
+// Play button specific. The focus ring lives with the other focus rules below;
+// :disabled is inherited from .button.
 .play-button {
-  background-color: #1db954;
-  border-color: #1db954;
-  color: #fff;
+  background-color: $play;
+  border-color: $play;
+  color: $white;
 
   &:hover {
-    background-color: #1aa34a;
-    border-color: #1aa34a;
-  }
-
-  &:focus {
-    outline: 2px solid #1ED760;
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+    background-color: $play-hover;
+    border-color: $play-hover;
   }
 }
 
@@ -615,24 +550,6 @@ input[type="range"] {
   flex-grow: 0;
 }
 
-.navbar-brand ul {
-  margin-top: 0.3em;
-}
-
-.navbar-brand li {
-  float: left;
-  padding: 0 0.5em;
-}
-
-.navbar-brand li.last {
-  border: none;
-}
-
-.navbar-brand li a {
-  color: hsl(198, 100%, 70%);
-  text-decoration: underline;
-}
-
 /* Content styles */
 /* Metadata info popover */
 .meta-info {
@@ -658,8 +575,8 @@ input[type="range"] {
 
   &:hover,
   &.active {
-    border-color: hsl(42, 100%, 53%);
-    color: hsl(42, 100%, 53%);
+    border-color: $cyan-light;
+    color: $cyan-light;
   }
 }
 
@@ -686,10 +603,6 @@ input[type="range"] {
     color: hsl(198, 100%, 70%);
     text-decoration: underline;
     word-break: break-all;
-
-    &:hover {
-      color: hsl(42, 100%, 53%);
-    }
   }
 
   .meta-info-list {
@@ -740,10 +653,6 @@ div.content {
 
 .interim-transcript {
   color: hsl(42, 100%, 53%);
-}
-
-.content>span:hover {
-  color: hsl(348, 100%, 70%);
 }
 
 /* Responsive styles */
@@ -989,13 +898,22 @@ input[type="range"] {
   }
 }
 
-/* Focus indicators for better accessibility */
+/* Focus indicators for better accessibility: one ring for every control that
+   draws its own outline (.debug-textarea has its own, .content has none). */
 .button:focus,
 input:focus,
 select:focus,
-textarea:focus {
-  outline: 2px solid hsl(198, 100%, 70%);
+textarea:focus,
+.chordpro-confirm-btn:focus,
+.url-load-error-dismiss:focus {
+  outline: 2px solid $cyan;
   outline-offset: 2px;
+}
+
+// The play button keeps a green ring. Same specificity as .button:focus, so it
+// has to follow the shared ring to win.
+.play-button:focus {
+  outline-color: hsl(141, 75%, 48%);
 }
 
 /* High contrast mode support */
@@ -1028,25 +946,15 @@ textarea:focus {
 
 /* Mobile-specific accessibility */
 @media screen and (max-width: 768px) {
-  .button {
-    &:focus {
-      outline: 3px solid hsl(198, 100%, 70%);
-      outline-offset: 2px;
-    }
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+  // Thicker ring on phones. Declared after the play button's green ring, so
+  // that button gets the cyan ring here too.
+  .button:focus {
+    outline: 3px solid $cyan;
+    outline-offset: 2px;
   }
 
   .navbar-item.slider {
     input[type="range"] {
-      &:focus {
-        outline: 2px solid hsl(198, 100%, 70%);
-        outline-offset: 2px;
-      }
-
       &::-webkit-slider-thumb {
         width: 24px;
         height: 24px;
@@ -1128,11 +1036,6 @@ textarea:focus {
   a {
     color: hsl(198, 100%, 70%);
     text-decoration: underline;
-
-    &:hover {
-      color: hsl(42, 100%, 53%);
-      text-decoration: underline;
-    }
   }
 
   /* Media never overflows the column */
@@ -1229,7 +1132,7 @@ textarea:focus {
   hr {
     border: none;
     border-top: 1px solid $grey-dark;
-    margin: 2em 0;
+    margin: 1rem 0;
   }
 
   /* Paragraphs */
@@ -1249,10 +1152,6 @@ textarea:focus {
   [data-word-index] {
     cursor: pointer;
     transition: color 0.2s ease;
-
-    &:hover {
-      color: hsl(42, 100%, 53%);
-    }
   }
 
   /* Chord annotations via ruby elements */
@@ -1280,6 +1179,20 @@ textarea:focus {
   &.hide-chords .chord-only {
     display: none;
   }
+}
+
+/* Hover is always cyan, never the yellow reserved for the title, chords,
+   current word and emphasis. Words take the resting cyan; links (and the ℹ
+   button) lighten it so hover still reads as a change. Has to follow the
+   .markdown-content a rule above, which has the same specificity. */
+.content>span:hover,
+.markdown-content [data-word-index]:hover {
+  color: $cyan;
+}
+
+.markdown-content a:hover,
+.meta-info-popover a:hover {
+  color: $cyan-light;
 }
 
 /* Responsive markdown styles */
@@ -1459,11 +1372,11 @@ textarea:focus {
   padding: 0.5rem;
   margin-bottom: 1rem;
   background-color: rgba(255, 0, 0, 0.2);
-  border: 1px solid hsl(348, 100%, 70%);
+  border: 1px solid $red;
   border-radius: 4px;
 
   small {
-    color: hsl(0, 100%, 75%);
+    color: $red;
   }
 }
 
@@ -1471,12 +1384,12 @@ textarea:focus {
 .debug-accumulated {
   margin-top: 1rem;
   padding: 0.5rem;
-  background-color: rgba(0, 100, 255, 0.1);
-  border: 1px solid hsl(216, 100%, 50%);
+  background-color: rgba($cyan, 0.1);
+  border: 1px solid $cyan;
   border-radius: 4px;
 
   small {
-    color: hsl(210, 100%, 75%);
+    color: $cyan;
   }
 }
 
@@ -1539,122 +1452,6 @@ textarea:focus {
   }
 }
 
-/* Library browser */
-.library-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
-
-.library-modal {
-  background: #1a1a2e;
-  border: 1px solid #333;
-  border-radius: 8px;
-  width: 90%;
-  max-width: 500px;
-  max-height: 80vh;
-  display: flex;
-  flex-direction: column;
-  color: #eee;
-}
-
-.library-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid #333;
-
-  h3 {
-    margin: 0;
-    font-size: 1.1em;
-    color: #fff;
-  }
-}
-
-.library-close {
-  background: none;
-  border: none;
-  color: #888;
-  font-size: 1.2em;
-  cursor: pointer;
-  padding: 0 0.25rem;
-
-  &:hover { color: #fff; }
-}
-
-.library-setup {
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-
-  label { font-size: 0.85em; color: #aaa; }
-}
-
-.library-search {
-  margin: 0.5rem 1rem;
-}
-
-.library-info {
-  padding: 0 1rem;
-  font-size: 0.75em;
-  color: #888;
-}
-
-.library-list {
-  list-style: none;
-  margin: 0;
-  padding: 0 0.5rem 0.5rem;
-  overflow-y: auto;
-  flex: 1;
-}
-
-.library-song {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.5rem;
-  padding: 0.4rem 0.5rem;
-  cursor: pointer;
-  border-radius: 4px;
-
-  &:hover { background: rgba(255, 255, 255, 0.08); }
-}
-
-.library-song-title {
-  font-weight: 500;
-}
-
-.library-song-artist {
-  color: #aaa;
-  font-size: 0.85em;
-
-  &::before { content: "by "; }
-}
-
-.library-song-album {
-  color: #666;
-  font-size: 0.8em;
-  font-style: italic;
-}
-
-.library-empty, .library-more {
-  padding: 1rem;
-  text-align: center;
-  color: #666;
-}
-
-.library-error {
-  color: #f66;
-  font-size: 0.85em;
-  padding: 0.25rem 1rem;
-  margin: 0;
-}
-
 // ChordPro detection confirmation banner
 .chordpro-confirm-banner {
   position: fixed;
@@ -1696,19 +1493,14 @@ textarea:focus {
   cursor: pointer;
   transition: all 0.2s ease;
 
-  &:focus {
-    outline: 2px solid $cyan;
-    outline-offset: 2px;
-  }
-
   &.correct {
-    background-color: #1db954;
-    border-color: #1db954;
-    color: #fff;
+    background-color: $play;
+    border-color: $play;
+    color: $white;
 
     &:hover {
-      background-color: #1aa34a;
-      border-color: #1aa34a;
+      background-color: $play-hover;
+      border-color: $play-hover;
     }
   }
 
@@ -1779,11 +1571,6 @@ textarea:focus {
   &:hover {
     background-color: rgba($red, 0.12);
     color: $white;
-  }
-
-  &:focus {
-    outline: 2px solid $cyan;
-    outline-offset: 2px;
   }
 }
 
