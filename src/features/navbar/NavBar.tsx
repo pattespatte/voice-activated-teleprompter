@@ -21,8 +21,8 @@ import {
   selectScrollOffset,
   selectLanguage,
   selectShowChords,
-  SUPPORTED_LOCALES,
 } from "./navbarSlice"
+import { SUPPORTED_LOCALES } from "../../lib/locale"
 
 import { resetTranscriptionIndices, updateInitialTextForLanguage, setContent } from "../content/contentSlice"
 // Dev-only: the debug slice is conditionally registered in the store and the

@@ -2,7 +2,8 @@ import type { PayloadAction } from "@reduxjs/toolkit"
 import { createAppSlice } from "../../app/createAppSlice"
 import { type TextElement, tokenize } from "../../lib/word-tokenizer"
 import { isMarkdownContent, markdownToHtmlWithWordSpans, stripMarkdown } from "../../lib/markdown-processor"
-import { toggleEdit, SUPPORTED_LOCALES } from "../navbar/navbarSlice"
+import { detectLanguage } from "../../lib/locale"
+import { toggleEdit } from "../navbar/navbarSlice"
 
 interface ContentSliceState {
   rawText: string
@@ -31,20 +32,6 @@ const initialTextTranslations = {
 // Function to get the appropriate initial text based on the language
 const getInitialText = (language: string): string => {
   return initialTextTranslations[language as keyof typeof initialTextTranslations] || initialTextTranslations["en-US"]
-}
-
-// Detect browser language and default to pt-BR if Portuguese, otherwise en-US
-const detectLanguage = (): string => {
-  const savedLanguage = localStorage.getItem("teleprompter-language")
-  if (savedLanguage) {
-    return savedLanguage
-  }
-
-  if (Object.prototype.hasOwnProperty.call(SUPPORTED_LOCALES, navigator.language)) {
-    return navigator.language
-  }
-
-  return "en-US"
 }
 
 const initialText = getInitialText(detectLanguage())

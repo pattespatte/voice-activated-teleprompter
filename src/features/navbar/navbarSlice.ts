@@ -1,5 +1,6 @@
 import type { PayloadAction } from "@reduxjs/toolkit"
 import { createAppSlice } from "../../app/createAppSlice"
+import { detectLanguage } from "../../lib/locale"
 
 interface NavBarSliceState {
   status: "editing" | "started" | "stopped"
@@ -11,37 +12,6 @@ interface NavBarSliceState {
   showChords: boolean
   // Last error from a URL load (button or ?content= param). null = no error.
   urlLoadError: string | null
-}
-
-export const SUPPORTED_LOCALES = {
-  "en-US": "🇺🇸 English (USA)",
-  "fr-FR": "🇫🇷 French (France)",
-  "de-DE": "🇩🇪 German (Germany)",
-  "it-IT": "🇮🇹 Italian (Italy)",
-  "pt-BR": "🇧🇷 Portuguese (Brazil)",
-  "es-ES": "🇪🇸 Spanish (Spain)",
-  "sv-SE": "🇸🇪 Swedish (Sweden)",
-}
-
-// Detect browser language and default to pt-BR if Portuguese, otherwise en-US
-const detectLanguage = (): string => {
-  const savedLanguage = localStorage.getItem("teleprompter-language")
-  if (savedLanguage) {
-    return savedLanguage
-  }
-
-  if (Object.prototype.hasOwnProperty.call(SUPPORTED_LOCALES, navigator.language)) {
-    return navigator.language
-  }
-
-  // Try to find a "best match" by extracting the language code
-  // e.g., "fr-CA" → "fr" → match "fr-FR"
-  const languageCode = navigator.language.split("-")[0]
-  const matchingLocale = Object.keys(SUPPORTED_LOCALES).find(locale =>
-    locale.startsWith(languageCode)
-  )
-
-  return matchingLocale ?? "en-US"
 }
 
 const initialState: NavBarSliceState = {

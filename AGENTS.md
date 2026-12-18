@@ -31,8 +31,8 @@ Voice-activated teleprompter: Vite + React 19 + Redux Toolkit + TypeScript SPA t
 ## Structure & behavior
 
 - See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for system design: content sources, processing pipeline, ChordPro directive routing, speech matching, scrolling, build plugins, key files.
-- `src/app/` — store, hooks, thunks · `src/features/{content,navbar,debug}/` — slices + components (`debug` = dev panel simulating speech input) · `src/lib/` — pure utils (`word-tokenizer`, `speech-recognizer`, `speech-matcher` (Levenshtein), `markdown-processor`, `html-word-injector`) · `test/` — Playwright tests.
+- `src/app/` — store, hooks, thunks · `src/features/{content,navbar,debug}/` — slices + components (`debug` = dev panel simulating speech input) · `src/lib/` — pure utils (`word-tokenizer`, `speech-recognizer`, `speech-matcher` (Levenshtein), `markdown-processor`, `html-word-injector`, `locale`) · `test/` — Playwright tests.
 - Content enters via edit/upload/URL (all funnel into the same slice actions); `?content=<url>` auto-loads on mount; failures → `setUrlLoadError` → dismissable `UrlLoadErrorBanner`.
 - Pipeline order: ingest → tokenize → markdown render → ChordPro (chords above lyrics; only `title` + section-label directives render, all other metadata → ℹ popover) → word-span injection → render/scroll.
 - Scrolling is unidirectional (never rewinds on recognition errors); clicking a word jumps the transcript index.
-- i18n: 7 locales in `SUPPORTED_LOCALES` (`navbarSlice.ts`); auto-detect `navigator.language`, persist to localStorage as `teleprompter-language`; translatable placeholder text lives in the slices (no separate module).
+- i18n: 7 locales in `SUPPORTED_LOCALES` (`src/lib/locale.ts`, along with `detectLanguage`); auto-detect `navigator.language`, persist to localStorage as `teleprompter-language`; translatable placeholder text lives in the slices (no separate module).
