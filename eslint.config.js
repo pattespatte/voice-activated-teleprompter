@@ -37,6 +37,9 @@ export default [
         setTimeout: 'readonly',
         clearTimeout: 'readonly',
         requestAnimationFrame: 'readonly',
+        // Web Speech API globals, typed by @types/dom-speech-recognition
+        SpeechRecognition: 'readonly',
+        webkitSpeechRecognition: 'readonly',
       },
     },
     plugins: {
