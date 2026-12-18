@@ -28,6 +28,15 @@ Voice-activated teleprompter: Vite + React 19 + Redux Toolkit + TypeScript SPA t
 - TypeScript strict mode; type-only imports via `import type`.
 - Keyboard: **P** toggles play/pause; screen-reader-only text uses `is-sr-only` class.
 
+## Code hygiene
+
+- Before writing a new helper, search for an existing one and reuse it.
+- Don't leave commented-out code, unused exports, or "just in case" abstractions.
+- When replacing something, delete the old implementation in the same change.
+- Prefer platform APIs and existing dependencies over new ones; justify any new dependency.
+- Keep changes minimal and scoped to the request; no drive-by refactors.
+- Run lint, type-check, tests, and `bunx knip` before declaring a task done.
+
 ## Structure & behavior
 
 - See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for system design: content sources, processing pipeline, ChordPro directive routing, speech matching, scrolling, build plugins, key files.
