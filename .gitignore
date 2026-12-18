@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Bun lockfile — this repo standardizes on package-lock.json
+bun.lock
+
 # Build output (rebuilt by the deploy workflow on every push to main)
 dist/
 
