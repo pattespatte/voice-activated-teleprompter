@@ -14,9 +14,9 @@ const uploadMarkdown = async (page, content, filename = 'test.md') => {
     mimeType: 'text/markdown',
     buffer: Buffer.from(content),
   })
-  await page.locator('button[title="Open"]').click()
-  await page.locator('button[title="Upload text file"]').click()
-  await page.waitForTimeout(300)
+  // setInputFiles fires onChange → handleFileUpload, which loads the content
+  // and collapses the navbar. Wait for the render before checking the banner.
+  await page.waitForSelector('.markdown-content')
 
   // The ChordPro confirm banner may appear. Dismiss it (it renders anyway,
   // but dismissing avoids the banner obscuring the content area).

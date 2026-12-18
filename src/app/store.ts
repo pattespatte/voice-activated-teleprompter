@@ -32,7 +32,7 @@ export const makeStore = (preloadedState?: Partial<RootState>) => {
 
 export const store = makeStore()
 
-;(window as any).__store__ = store
+;(window as unknown as { __store__: typeof store }).__store__ = store
 
 // Infer the type of `store`
 export type AppStore = typeof store

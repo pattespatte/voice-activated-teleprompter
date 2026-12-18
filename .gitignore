@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# TypeScript incremental-build cache (tsc -b)
+*.tsbuildinfo
+
 # Bun lockfile — this repo standardizes on package-lock.json
 bun.lock
 

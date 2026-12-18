@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react"
+import type { ChangeEvent, RefObject } from "react"
 import { useAppDispatch, useAppSelector } from "../../app/hooks"
 
 import { startTeleprompter, stopTeleprompter, changeLanguage, loadContentFromUrl } from "../../app/thunks"
@@ -104,7 +105,7 @@ export const NavBar = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen)
   }
 
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
 
@@ -215,7 +216,7 @@ export const NavBar = () => {
         </div>
       </div>
 
-      <div ref={menuRef as React.RefObject<HTMLDivElement>} className={`navbar-menu ${isMobileMenuOpen ? "is-active" : ""}`}>
+      <div ref={menuRef as RefObject<HTMLDivElement>} className={`navbar-menu ${isMobileMenuOpen ? "is-active" : ""}`}>
         <div className="navbar-end">
           <div className={`buttons navbar-item${status === "editing" ? " editing-mode" : ""}`}>
             {status !== "started" ? (

@@ -142,7 +142,7 @@ export const contentSlice = createAppSlice({
       
       // Check if the current text is any of the initial text translations
       const isCurrentTextInitial = Object.values(initialTextTranslations).includes(
-        state.rawText as any
+        state.rawText
       )
       
       if (isCurrentTextInitial) {

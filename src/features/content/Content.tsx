@@ -428,7 +428,7 @@ export const Content = () => {
             />
           ) : (
             // Render plain text elements (existing logic)
-            textElements.map((textElement, index, array) => {
+            textElements.map((textElement, index) => {
               // Determine which element should have the ref for scrolling
               // Use the current transcript index for the ref
               const currentTranscriptIndex = Math.max(finalTranscriptIndex, interimTranscriptIndex);

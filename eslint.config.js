@@ -33,6 +33,10 @@ export default [
         navigator: 'readonly',
         localStorage: 'readonly',
         sessionStorage: 'readonly',
+        fetch: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        requestAnimationFrame: 'readonly',
       },
     },
     plugins: {
@@ -103,12 +107,16 @@ export default [
         afterEach: 'readonly',
         beforeAll: 'readonly',
         afterAll: 'readonly',
+        // Specs run in Node, so Buffer is available outside evaluate() too.
+        Buffer: 'readonly',
         // Browser globals used inside page.evaluate()/addInitScript() callbacks
         window: 'readonly',
         document: 'readonly',
         navigator: 'readonly',
         Event: 'readonly',
         EventTarget: 'readonly',
+        console: 'readonly',
+        getComputedStyle: 'readonly',
       },
     },
   },
@@ -138,7 +146,7 @@ export default [
     },
   },
   {
-    ignores: ['dist/**', 'node_modules/**', 'eslint.config.js'],
+    ignores: ['dist/**', 'node_modules/**', 'tmp/**', 'eslint.config.js'],
   },
   prettier,
 ];
