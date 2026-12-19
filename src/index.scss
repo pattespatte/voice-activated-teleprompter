@@ -1,26 +1,78 @@
 // Custom CSS
-$grey-darker: hsl(221, 14%, 21%);
+$grey-darker: var(--border-strong);
 $black: hsl(221, 14%, 4%);
-$white: hsl(221, 14%, 100%);
-$grey: hsl(221, 14%, 48%);
-$grey-dark: hsl(221, 14%, 29%);
-$grey-light: hsl(221, 14%, 71%);
-$grey-lighter: hsl(221, 14%, 86%);
-$grey-lightest: hsl(221, 14%, 93%);
-$red: hsl(348, 100%, 70%);
-$yellow: hsl(42, 100%, 53%);
+$white: var(--fg);
+$grey: var(--muted);
+$grey-dark: var(--border);
+$grey-light: var(--grey-light);
+$grey-lighter: var(--grey-lighter);
+$grey-lightest: var(--chrome);
+$red: var(--red);
+$yellow: var(--yellow);
 $green: hsl(153, 53%, 53%);
-$cyan: hsl(198, 100%, 70%);
+$cyan: var(--cyan);
 // Hover tint for links and the ℹ button: lighter than the resting $cyan so
 // hover still reads as a change (yellow is no longer a hover colour).
-$cyan-light: hsl(198, 100%, 84%);
+$cyan-light: var(--cyan-light);
 // Spotify green for the play button and the ChordPro banner's "Correct" button.
 $play: #1db954;
 $play-hover: #1aa34a;
-// Role tokens: semantic surfaces so the light/dark themes can redefine values
-// without touching class names. Chrome (navbar) sits slightly off the canvas.
-$surface: hsl(221, 14%, 8%);
-$canvas: $black;
+// Role tokens as CSS custom properties: semantic surfaces so the light/dark
+// themes can redefine values (html.is-color-light) without touching
+// class names. Chrome (navbar) sits slightly off the canvas. The SCSS $role
+// variables below keep compiling for untouched brand spots; rules that must
+// flip with the mode read the var() roles instead.
+:root {
+  --surface: hsl(221, 14%, 8%);
+  --canvas: hsl(221, 14%, 4%);
+  --panel: hsl(221, 14%, 12%);
+  --fg: hsl(221, 14%, 100%);
+  --chrome: hsl(221, 14%, 93%);
+  --muted: hsl(221, 14%, 48%);
+  --muted-strong: hsl(221, 14%, 40%);
+  --grey-light: hsl(221, 14%, 71%);
+  --grey-lighter: hsl(221, 14%, 86%);
+  --border: hsl(221, 14%, 29%);
+  --border-strong: hsl(221, 14%, 21%);
+  --stripe: rgba(hsl(221, 14%, 21%), 0.3);
+  --cyan: hsl(198, 100%, 70%);
+  --cyan-light: hsl(198, 100%, 84%);
+  --cyan-hover: hsl(198, 100%, 60%);
+  --yellow: hsl(42, 100%, 53%);
+  --yellow-hover: hsl(42, 100%, 43%);
+  --red: hsl(348, 100%, 70%);
+  --error-panel: hsl(348, 30%, 12%);
+  --green-hover: hsl(153, 53%, 43%);
+  color-scheme: dark;
+}
+
+// Light mode redefines the roles; dark keeps the :root values above.
+html.is-color-light {
+  --surface: hsl(221, 14%, 96%);
+  --canvas: #ffffff;
+  --panel: hsl(221, 14%, 94%);
+  --fg: #14161b;
+  --chrome: hsl(221, 14%, 20%);
+  --muted: hsl(221, 14%, 45%);
+  --muted-strong: hsl(221, 14%, 55%);
+  --grey-light: #5c6068;
+  --grey-lighter: #3a3d45;
+  --border: hsl(221, 14%, 70%);
+  --border-strong: #c9ced6;
+  --stripe: rgba(20, 22, 27, 0.08);
+  --cyan: hsl(198, 100%, 32%);
+  --cyan-light: hsl(198, 100%, 25%);
+  --cyan-hover: hsl(198, 100%, 38%);
+  --yellow: hsl(42, 100%, 30%);
+  --yellow-hover: hsl(42, 100%, 25%);
+  --red: hsl(348, 86%, 42%);
+  --error-panel: hsl(348, 30%, 94%);
+  --green-hover: hsl(153, 53%, 35%);
+  color-scheme: light;
+}
+
+$surface: var(--surface);
+$canvas: var(--canvas);
 
 // Border-box everywhere so width: 100% + padding can never overflow a container
 *,
@@ -144,8 +196,8 @@ $canvas: $black;
     color: $black;
 
     &:hover:not(:disabled) {
-      background-color: hsl(198, 100%, 60%);
-      border-color: hsl(198, 100%, 60%);
+      background-color: var(--cyan-hover);
+      border-color: var(--cyan-hover);
       color: $black;
     }
   }
@@ -156,8 +208,8 @@ $canvas: $black;
     color: $black;
 
     &:hover:not(:disabled) {
-      background-color: hsl(153, 53%, 43%);
-      border-color: hsl(153, 53%, 43%);
+      background-color: var(--green-hover);
+      border-color: var(--green-hover);
       color: $black;
     }
   }
@@ -168,8 +220,8 @@ $canvas: $black;
     color: $black;
 
     &:hover:not(:disabled) {
-      background-color: hsl(42, 100%, 43%);
-      border-color: hsl(42, 100%, 43%);
+      background-color: var(--yellow-hover);
+      border-color: var(--yellow-hover);
       color: $black;
     }
   }
@@ -216,9 +268,11 @@ $canvas: $black;
     font-size: 1em;
     border: 1px solid $grey-dark;
     border-radius: 4px;
-    background-color: $black;
+    background-color: var(--canvas);
     color: $white;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family:
+      -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+      Arial, sans-serif;
   }
 }
 
@@ -227,13 +281,13 @@ $canvas: $black;
   align-items: center;
   display: inline-flex;
   font-size: 1.5em;
-  height: .5em;
+  height: 0.5em;
   justify-content: center;
-  width: .5em;
+  width: 0.5em;
   padding: 0.25em 0.75rem 0.25rem 0;
 }
 
-.play-button>.icon  {
+.play-button > .icon {
   padding: 0;
 }
 
@@ -252,7 +306,7 @@ $canvas: $black;
 
 // Navbar buttons - compact
 .navbar .buttons .button {
-  padding: 0.25em 0.5em;
+  padding: 0.25em 0.5em 0.25em 1em;
   min-height: 32px;
   min-width: 32px;
   font-size: 0.9rem;
@@ -286,7 +340,9 @@ button,
 input,
 select,
 textarea {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
 }
 
 // Responsive breakpoints
@@ -459,7 +515,6 @@ body {
     align-items: stretch;
   }
 
-
   .navbar-menu.is-active .navbar-end {
     width: 100%;
     flex-direction: row;
@@ -529,7 +584,7 @@ body.debug-sidebar-open .content-area {
   }
 }
 
-.slider>span {
+.slider > span {
   margin-right: 0.5em;
   color: $grey-light;
 }
@@ -569,8 +624,8 @@ input[type="range"] {
 
 .meta-info-button {
   background: none;
-  border: 2px solid hsl(221, 14%, 48%);
-  color: hsl(198, 100%, 70%);
+  border: 2px solid var(--muted);
+  color: var(--cyan);
   font-size: 1.2rem;
   width: 2rem;
   height: 2rem;
@@ -592,23 +647,23 @@ input[type="range"] {
   position: absolute;
   top: 2.5rem;
   right: 0;
-  background-color: hsl(221, 14%, 12%);
-  border: 1px solid hsl(221, 14%, 29%);
+  background-color: var(--panel);
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 0.75rem 1rem;
   min-width: 160px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-  color: hsl(221, 14%, 86%);
+  color: var(--grey-lighter);
   font-size: 0.85rem;
   line-height: 1.6;
 
   strong {
-    color: hsl(198, 100%, 70%);
+    color: var(--cyan);
     text-transform: capitalize;
   }
 
   a {
-    color: hsl(198, 100%, 70%);
+    color: var(--cyan);
     text-decoration: underline;
     word-break: break-all;
   }
@@ -625,12 +680,12 @@ input[type="range"] {
 
 .content {
   overflow: auto;
-  background-color: hsl(221, 14%, 4%);
+  background-color: var(--canvas);
   border: none;
   outline: none;
   width: 100%;
   height: 100%;
-  color: hsl(221, 14%, 100%);
+  color: var(--fg);
   // Font size and horizontal margin come from the navbar sliders as custom
   // properties (set inline in Content.tsx). Inline font-size/padding would
   // override every responsive rule in this file; variables keep the sliders
@@ -656,11 +711,11 @@ div.content {
 }
 
 .final-transcript {
-  color: hsl(221, 14%, 40%);
+  color: var(--muted-strong);
 }
 
 .interim-transcript {
-  color: hsl(42, 100%, 53%);
+  color: var(--yellow);
 }
 
 /* Responsive styles */
@@ -677,7 +732,7 @@ div.content {
       max-height: calc(100dvh - 4rem);
       overflow-y: auto;
       background-color: $surface;
-      border-top: 1px solid hsl(221, 14%, 21%);
+      border-top: 1px solid var(--border-strong);
     }
 
     .navbar-end {
@@ -827,7 +882,7 @@ input[type="range"] {
     -moz-hyphens: auto;
     hyphens: auto;
 
-    >span {
+    > span {
       display: inline-block;
       margin: 0.15em 0.05em;
       border-radius: 3px;
@@ -841,19 +896,19 @@ input[type="range"] {
   }
 
   .final-transcript {
-    color: hsl(221, 14%, 40%);
+    color: var(--muted-strong);
     background-color: rgba(255, 255, 255, 0.05);
   }
 
   .interim-transcript {
-    color: hsl(42, 100%, 53%);
+    color: var(--yellow);
     background-color: rgba(255, 255, 0, 0.1);
   }
 }
 
 @media screen and (max-width: 480px) {
   .content {
-    >span {
+    > span {
       margin: 0.1em 0.02em;
       font-size: 0.95em;
     }
@@ -863,9 +918,9 @@ input[type="range"] {
 /* Touch device optimizations */
 @media (hover: none) and (pointer: coarse) {
   .content {
-    >span {
+    > span {
       min-height: 1.5rem;
-      min-width: .5rem;
+      min-width: 0.5rem;
       position: relative;
 
       &:hover {
@@ -883,8 +938,7 @@ input[type="range"] {
 }
 
 /* High DPI displays */
-@media (-webkit-min-device-pixel-ratio: 2),
-(min-resolution: 192dpi) {
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
   .content {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -927,18 +981,18 @@ textarea:focus,
 /* High contrast mode support */
 @media (prefers-contrast: more) {
   .navbar {
-    border-bottom: 2px solid hsl(221, 14%, 100%);
+    border-bottom: 2px solid var(--fg);
   }
 
   .button {
     border: 2px solid $grey-light;
   }
 
-  .content>span {
+  .content > span {
     border: 1px solid transparent;
 
     &:hover {
-      border-color: hsl(221, 14%, 100%);
+      border-color: var(--fg);
     }
   }
 }
@@ -967,18 +1021,18 @@ textarea:focus,
         width: 24px;
         height: 24px;
         border-radius: 50%;
-        background: hsl(198, 100%, 70%);
+        background: var(--cyan);
         cursor: pointer;
-        border: 2px solid hsl(221, 14%, 100%);
+        border: 2px solid var(--fg);
       }
 
       &::-moz-range-thumb {
         width: 24px;
         height: 24px;
         border-radius: 50%;
-        background: hsl(198, 100%, 70%);
+        background: var(--cyan);
         cursor: pointer;
-        border: 2px solid hsl(221, 14%, 100%);
+        border: 2px solid var(--fg);
       }
     }
   }
@@ -986,7 +1040,7 @@ textarea:focus,
 
 /* Markdown content styles */
 .markdown-content {
-  color: hsl(221, 14%, 100%);
+  color: var(--fg);
   line-height: 1.6;
 
   /* Headers */
@@ -996,7 +1050,7 @@ textarea:focus,
   h4,
   h5,
   h6 {
-    color: hsl(221, 14%, 100%);
+    color: var(--fg);
     margin: 1.5em 0 0.5em 0;
     font-weight: bold;
     line-height: 1.3;
@@ -1031,18 +1085,18 @@ textarea:focus,
   /* Text formatting */
   strong {
     font-weight: bold;
-    color: hsl(198, 100%, 70%);
+    color: var(--cyan);
   }
 
   em,
   i {
     font-style: italic;
-    color: hsl(42, 100%, 53%);
+    color: var(--yellow);
   }
 
   /* Links */
   a {
-    color: hsl(198, 100%, 70%);
+    color: var(--cyan);
     text-decoration: underline;
   }
 
@@ -1055,16 +1109,16 @@ textarea:focus,
 
   /* Code */
   code {
-    background-color: hsl(221, 14%, 21%);
-    color: hsl(42, 100%, 53%);
+    background-color: var(--border-strong);
+    color: var(--yellow);
     padding: 0.2em 0.4em;
     border-radius: 3px;
-    font-family: 'Courier New', monospace;
+    font-family: "Courier New", monospace;
     font-size: 0.9em;
   }
 
   pre {
-    background-color: hsl(221, 14%, 21%);
+    background-color: var(--border-strong);
     border: 1px solid $grey-dark;
     border-radius: 4px;
     padding: 1em;
@@ -1074,7 +1128,7 @@ textarea:focus,
     code {
       background: none;
       padding: 0;
-      color: hsl(221, 14%, 100%);
+      color: var(--fg);
     }
   }
 
@@ -1086,16 +1140,16 @@ textarea:focus,
 
     li {
       margin: 0.5em 0;
-      color: hsl(221, 14%, 100%);
+      color: var(--fg);
     }
   }
 
   /* Blockquotes */
   blockquote {
-    border-left: 4px solid hsl(198, 100%, 70%);
+    border-left: 4px solid var(--cyan);
     margin: 1em 0;
     padding: 0.5em 1em;
-    background-color: hsl(221, 14%, 21%);
+    background-color: var(--border-strong);
     color: $grey-light;
     font-style: italic;
 
@@ -1122,17 +1176,17 @@ textarea:focus,
     }
 
     th {
-      background-color: hsl(221, 14%, 21%);
+      background-color: var(--border-strong);
       font-weight: bold;
-      color: hsl(221, 14%, 100%);
+      color: var(--fg);
     }
 
     td {
-      color: hsl(221, 14%, 100%);
+      color: var(--fg);
     }
 
     tr:nth-child(even) {
-      background-color: rgba(hsl(221, 14%, 21%), 0.3);
+      background-color: rgba(var(--border-strong), 0.3);
     }
   }
 
@@ -1146,7 +1200,7 @@ textarea:focus,
   /* Paragraphs */
   p {
     margin: 0.3em 0;
-    color: hsl(221, 14%, 100%);
+    color: var(--fg);
     // break-spaces preserves source spacing within a line but lets long lines
     // soft-wrap instead of overflowing the viewport. Unlike pre-wrap it also
     // wraps inside the runs of spaces that chord rows use for alignment, which
@@ -1167,7 +1221,7 @@ textarea:focus,
     rt {
       font-size: 0.75em;
       font-weight: bold;
-      color: hsl(42, 100%, 53%);
+      color: var(--yellow);
       pointer-events: none;
     }
   }
@@ -1193,7 +1247,7 @@ textarea:focus,
    current word and emphasis. Words take the resting cyan; links (and the ℹ
    button) lighten it so hover still reads as a change. Has to follow the
    .markdown-content a rule above, which has the same specificity. */
-.content>span:hover,
+.content > span:hover,
 .markdown-content [data-word-index]:hover {
   color: $cyan;
 }
@@ -1250,8 +1304,8 @@ textarea:focus,
   max-width: 28rem;
   padding: 1rem;
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
-  background-color: hsl(221, 14%, 12%);
-  border: 1px solid hsl(221, 14%, 29%);
+  background-color: var(--panel);
+  border: 1px solid var(--border);
   border-radius: 12px 12px 0 0;
   display: flex;
   flex-direction: column;
@@ -1276,8 +1330,8 @@ textarea:focus,
   bottom: 0;
   width: 380px;
   max-width: 90vw;
-  background-color: hsl(221, 14%, 21%);
-  border-left: 2px solid hsl(42, 100%, 53%);
+  background-color: var(--border-strong);
+  border-left: 2px solid var(--yellow);
   z-index: 1000;
   box-shadow: -2px 0 10px rgba(0, 0, 0, 0.5);
   overflow-y: auto;
@@ -1296,7 +1350,7 @@ textarea:focus,
   margin-bottom: 1rem;
 
   h3 {
-    color: hsl(42, 100%, 53%);
+    color: var(--yellow);
     font-size: 1.2rem;
     margin: 0;
   }
@@ -1304,7 +1358,7 @@ textarea:focus,
   .delete {
     background-color: transparent;
     border: none;
-    color: hsl(221, 14%, 100%);
+    color: var(--fg);
     cursor: pointer;
     font-size: 1.5rem;
     padding: 0;
@@ -1312,7 +1366,7 @@ textarea:focus,
     height: 2rem;
 
     &:hover {
-      color: hsl(348, 100%, 70%);
+      color: var(--red);
     }
 
     &:before,
@@ -1338,10 +1392,10 @@ textarea:focus,
   // border-box so width:100% includes the padding+border and the textarea
   // stays within the sidebar (content-box would overflow by padding+border).
   box-sizing: border-box;
-  background-color: hsl(221, 14%, 4%);
+  background-color: var(--canvas);
   border: 1px solid $grey-dark;
   border-radius: 4px;
-  color: hsl(221, 14%, 100%);
+  color: var(--fg);
   font-family: inherit;
   font-size: 1rem;
   padding: 0.75rem;
@@ -1349,13 +1403,13 @@ textarea:focus,
   width: 100%;
 
   &:focus {
-    outline: 2px solid hsl(42, 100%, 53%);
+    outline: 2px solid var(--yellow);
     outline-offset: 2px;
-    border-color: hsl(42, 100%, 53%);
+    border-color: var(--yellow);
   }
 
   &::placeholder {
-    color: hsl(221, 14%, 48%);
+    color: var(--muted);
   }
 }
 
@@ -1370,7 +1424,7 @@ textarea:focus,
   font-size: 0.85rem;
 
   small {
-    color: hsl(198, 100%, 70%);
+    color: var(--cyan);
     font-weight: bold;
   }
 }
@@ -1392,7 +1446,7 @@ textarea:focus,
 .debug-accumulated {
   margin-top: 1rem;
   padding: 0.5rem;
-  background-color: rgba($cyan, 0.1);
+  background-color: color-mix(in srgb, var(--cyan) 10%, transparent);
   border: 1px solid $cyan;
   border-radius: 4px;
 
@@ -1415,7 +1469,7 @@ textarea:focus,
     max-width: none;
     max-height: 50vh;
     border-left: none;
-    border-top: 2px solid hsl(42, 100%, 53%);
+    border-top: 2px solid var(--yellow);
     box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.5);
   }
 
@@ -1549,7 +1603,7 @@ textarea:focus,
   gap: 1rem;
   max-width: calc(100vw - 2rem);
   padding: 0.6rem 0.9rem;
-  background-color: hsl(348, 30%, 12%);
+  background-color: var(--error-panel);
   border: 1px solid $red;
   border-radius: 6px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
@@ -1577,7 +1631,7 @@ textarea:focus,
   white-space: nowrap;
 
   &:hover {
-    background-color: rgba($red, 0.12);
+    background-color: color-mix(in srgb, var(--red) 12%, transparent);
     color: $white;
   }
 }
@@ -1587,5 +1641,145 @@ textarea:focus,
     font-size: 0.85rem;
     gap: 0.6rem;
     padding: 0.5rem 0.7rem;
+  }
+}
+
+/* Color-mode selector in the navbar-end, next to the brightness slider */
+.color-mode-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  position: relative;
+}
+
+// One round button, square by construction: the menu carries the three
+// choices, so the toolbar only ever pays for a single control.
+.color-mode-toggle__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  min-width: 32px;
+  padding: 0;
+  border: 1px solid var(--chrome);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--chrome);
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    background: rgba(0, 0, 0, 0.2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+}
+
+// The menu floats below the button. Role tokens keep it flipping with the mode.
+.color-mode-toggle__menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 60;
+  min-width: 11rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--panel);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+  text-align: left;
+}
+
+.color-mode-toggle__option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(127, 127, 127, 0.15);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+}
+
+// Circular radio-style selector: an empty ring, filled with a centre dot
+// when checked. Colour alone never carries the state – the dot (and the
+// menuitemradio aria-checked) do.
+.color-mode-toggle__selector {
+  position: relative;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.color-mode-toggle__option[aria-checked="true"]
+  .color-mode-toggle__selector::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.color-mode-toggle__icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+// Light mode: white-on-dark hover tints and white glyphs read wrong on the
+// light canvas, so flip the overlay direction per mode.
+html.is-color-light {
+  .button:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+
+  .button.is-secondary:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+    border-color: var(--border);
+    color: var(--fg);
+  }
+
+  .chordpro-confirm-btn.incorrect:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    color: var(--fg);
+  }
+
+  .url-load-error-dismiss:hover {
+    color: var(--fg);
+  }
+
+  @media screen and (max-width: 768px) {
+    .content > span:active {
+      background-color: rgba(0, 0, 0, 0.08);
+    }
+
+    .final-transcript {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    .interim-transcript {
+      background-color: rgba(0, 0, 0, 0.06);
+    }
   }
 }

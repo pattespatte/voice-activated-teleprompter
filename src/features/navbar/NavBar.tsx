@@ -2,7 +2,12 @@ import { useState, useEffect, useRef } from "react"
 import type { ChangeEvent, RefObject } from "react"
 import { useAppDispatch, useAppSelector } from "../../app/hooks"
 
-import { startTeleprompter, stopTeleprompter, changeLanguage, loadContentFromUrl } from "../../app/thunks"
+import {
+  startTeleprompter,
+  stopTeleprompter,
+  changeLanguage,
+  loadContentFromUrl,
+} from "../../app/thunks"
 import SpeechRecognizer from "../../lib/speech-recognizer"
 import { useCollapsible } from "../../lib/use-collapsible"
 
@@ -22,7 +27,12 @@ import {
 } from "./navbarSlice"
 import { SUPPORTED_LOCALES } from "../../lib/locale"
 
-import { resetTranscriptionIndices, updateInitialTextForLanguage, setContent } from "../content/contentSlice"
+import {
+  resetTranscriptionIndices,
+  updateInitialTextForLanguage,
+  setContent,
+} from "../content/contentSlice"
+import { ColorModeToggle } from "./ColorModeToggle"
 // Dev-only: the debug slice is conditionally registered in the store and the
 // button below is DEV-gated, so toggleDebug is never reachable in production.
 // A small amount of action-creator code survives in the single-file bundle
@@ -56,7 +66,7 @@ export const NavBar = () => {
   // The debug slice is dev-only (tree-shaken from production builds), so guard
   // the selector against the slice being absent. Always false in production.
   const isDebugEnabled = useAppSelector(state =>
-    import.meta.env.DEV && state.debug ? state.debug.isEnabled : false
+    import.meta.env.DEV && state.debug ? state.debug.isEnabled : false,
   )
 
   useEffect(() => {
@@ -70,7 +80,9 @@ export const NavBar = () => {
   // navbar collapses to give the loaded text room; on failure the error banner
   // surfaces and the menu stays open so the user can retry manually.
   useEffect(() => {
-    const contentUrl = new URLSearchParams(window.location.search).get("content")
+    const contentUrl = new URLSearchParams(window.location.search).get(
+      "content",
+    )
     if (!contentUrl) return
     dispatch(loadContentFromUrl(contentUrl)).then(error => {
       if (!error) setIsMobileMenuOpen(false)
@@ -101,7 +113,7 @@ export const NavBar = () => {
     if (!file) return
 
     const reader = new FileReader()
-    reader.onload = (e) => {
+    reader.onload = e => {
       const content = e.target?.result as string
       const isMarkdown = /\.(md|markdown)$/.test(file.name.toLowerCase())
       dispatch(setContent({ content, isMarkdown }))
@@ -110,7 +122,7 @@ export const NavBar = () => {
       setIsMobileMenuOpen(false)
     }
     reader.onerror = () => {
-      if (process.env.NODE_ENV === 'development') {
+      if (process.env.NODE_ENV === "development") {
         console.error("Error reading file")
       }
     }
@@ -177,20 +189,24 @@ export const NavBar = () => {
             title={
               !isSpeechSupported
                 ? "Speech recognition not supported in this browser"
-                : (status === "stopped" || status === "editing"
+                : status === "stopped" || status === "editing"
                   ? "Start teleprompter (keyboard shortcut: P)"
-                  : "Stop teleprompter (keyboard shortcut: P)")
+                  : "Stop teleprompter (keyboard shortcut: P)"
             }
             aria-label={
               !isSpeechSupported
                 ? "Speech recognition not supported"
-                : (status === "stopped" || status === "editing"
+                : status === "stopped" || status === "editing"
                   ? "Start teleprompter, press P key to start"
-                  : "Stop teleprompter, press P key to stop")
+                  : "Stop teleprompter, press P key to stop"
             }
           >
             <span className="icon">
-              {!isSpeechSupported ? "⚠" : (status === "stopped" || status === "editing" ? "▶" : "■")}
+              {!isSpeechSupported
+                ? "⚠"
+                : status === "stopped" || status === "editing"
+                  ? "▶"
+                  : "■"}
             </span>
           </button>
         </div>
@@ -201,15 +217,25 @@ export const NavBar = () => {
             <div className="is-hidden-mobile">Voice-Activated Teleprompter</div>
             <div className="is-hidden-desktop">Teleprompter</div>
             <div className="is-size-6 is-hidden-mobile">
-              <a href="https://github.com/jlecomte/voice-activated-teleprompter" className="has-text-weight-normal">Based on original code by Julien Lecomte</a>
+              <a
+                href="https://github.com/jlecomte/voice-activated-teleprompter"
+                className="has-text-weight-normal"
+              >
+                Based on original code by Julien Lecomte
+              </a>
             </div>
           </div>
         </div>
       </div>
 
-      <div ref={menuRef as RefObject<HTMLDivElement>} className={`navbar-menu ${isMobileMenuOpen ? "is-active" : ""}`}>
+      <div
+        ref={menuRef as RefObject<HTMLDivElement>}
+        className={`navbar-menu ${isMobileMenuOpen ? "is-active" : ""}`}
+      >
         <div className="navbar-end">
-          <div className={`buttons navbar-item${status === "editing" ? " editing-mode" : ""}`}>
+          <div
+            className={`buttons navbar-item${status === "editing" ? " editing-mode" : ""}`}
+          >
             {status !== "started" ? (
               <>
                 <button
@@ -221,9 +247,7 @@ export const NavBar = () => {
                   aria-haspopup="dialog"
                   aria-expanded={isSheetOpen}
                 >
-                  <span className="icon">
-                    📂
-                  </span>
+                  <span className="icon">📂</span>
                   <span className="is-hidden-mobile">Open</span>
                 </button>
                 <button
@@ -233,10 +257,10 @@ export const NavBar = () => {
                   title="Edit"
                   aria-label="Edit text"
                 >
-                  <span className="icon">
-                    ✏
-                  </span>
-                  <span className={`is-hidden-mobile${status === "editing" ? " is-italic" : ""}`}>
+                  <span className="icon">✏</span>
+                  <span
+                    className={`is-hidden-mobile${status === "editing" ? " is-italic" : ""}`}
+                  >
                     {status === "editing" ? "Save" : "Edit"}
                   </span>
                 </button>
@@ -254,7 +278,10 @@ export const NavBar = () => {
                     file picker through the hidden input above, which works on
                     Android, iOS and desktop alike. */}
                 {isSheetOpen && (
-                  <div className="open-sheet-backdrop" onClick={() => setIsSheetOpen(false)}>
+                  <div
+                    className="open-sheet-backdrop"
+                    onClick={() => setIsSheetOpen(false)}
+                  >
                     <div
                       className="open-sheet"
                       role="dialog"
@@ -271,9 +298,7 @@ export const NavBar = () => {
                         }}
                         title="Upload text file"
                       >
-                        <span className="icon">
-                          📄
-                        </span>
+                        <span className="icon">📄</span>
                         From device
                         <span className="is-sr-only">(.md or .txt file)</span>
                       </button>
@@ -287,9 +312,7 @@ export const NavBar = () => {
                         }}
                         title="Load from URL"
                       >
-                        <span className="icon">
-                          🔗
-                        </span>
+                        <span className="icon">🔗</span>
                         From URL
                       </button>
                     </div>
@@ -304,7 +327,9 @@ export const NavBar = () => {
                       placeholder="https://example.com/song.md"
                       value={urlInput}
                       onChange={e => setUrlInput(e.currentTarget.value)}
-                      onKeyDown={e => { if (e.key === 'Enter') handleUrlLoad() }}
+                      onKeyDown={e => {
+                        if (e.key === "Enter") handleUrlLoad()
+                      }}
                       aria-label="URL to load"
                     />
                     <button
@@ -325,9 +350,7 @@ export const NavBar = () => {
                   title="Restart from the beginning"
                   aria-label="Restart from beginning"
                 >
-                  <span className="icon">
-                    ↻
-                  </span>
+                  <span className="icon">↻</span>
                   <span className="is-hidden-mobile">Restart</span>
                 </button>
                 <button
@@ -337,9 +360,7 @@ export const NavBar = () => {
                   title={showChords ? "Hide chords" : "Show chords"}
                   aria-label={showChords ? "Hide chords" : "Show chords"}
                 >
-                  <span className="icon">
-                    {showChords ? "♪" : "♯"}
-                  </span>
+                  <span className="icon">{showChords ? "♪" : "♯"}</span>
                   <span className="is-hidden-mobile">Chords</span>
                 </button>
               </>
@@ -353,10 +374,10 @@ export const NavBar = () => {
                 title={isDebugEnabled ? "Hide debug panel" : "Show debug panel"}
                 aria-label="Toggle debug mode"
               >
-                <span className="icon">
-                  🐛
+                <span className="icon">🐛</span>
+                <span className="is-hidden-mobile">
+                  {isDebugEnabled ? "Debug On" : "Debug"}
                 </span>
-                <span className="is-hidden-mobile">{isDebugEnabled ? "Debug On" : "Debug"}</span>
               </button>
             )}
           </div>
@@ -364,7 +385,9 @@ export const NavBar = () => {
           {status === "stopped" ? (
             <>
               <div className="navbar-item slider">
-                <label htmlFor="font-size-slider" className="slider-label">Font size:</label>
+                <label htmlFor="font-size-slider" className="slider-label">
+                  Font size:
+                </label>
                 <input
                   id="font-size-slider"
                   type="range"
@@ -379,7 +402,9 @@ export const NavBar = () => {
                 />
               </div>
               <div className="navbar-item slider">
-                <label htmlFor="margin-slider" className="slider-label">Margin:</label>
+                <label htmlFor="margin-slider" className="slider-label">
+                  Margin:
+                </label>
                 <input
                   id="margin-slider"
                   type="range"
@@ -394,7 +419,9 @@ export const NavBar = () => {
                 />
               </div>
               <div className="navbar-item slider">
-                <label htmlFor="brightness-slider" className="slider-label">Brightness:</label>
+                <label htmlFor="brightness-slider" className="slider-label">
+                  Brightness:
+                </label>
                 <input
                   id="brightness-slider"
                   type="range"
@@ -408,6 +435,7 @@ export const NavBar = () => {
                   title="Brightness"
                 />
               </div>
+              <ColorModeToggle />
             </>
           ) : null}
 
@@ -429,7 +457,7 @@ export const NavBar = () => {
                       {Object.keys(SUPPORTED_LOCALES).map(locale => {
                         const label =
                           SUPPORTED_LOCALES[
-                          locale as keyof typeof SUPPORTED_LOCALES
+                            locale as keyof typeof SUPPORTED_LOCALES
                           ]
                         return (
                           <option key={locale} value={locale}>
