@@ -130,7 +130,7 @@ export const Content = () => {
       if (currentTranscriptIndex > maxScrollIndexRef.current) {
         maxScrollIndexRef.current = currentTranscriptIndex;
 
-        let targetElement: HTMLElement | null = null
+        let targetElement: HTMLElement | null
 
         if (isMarkdown) {
           // For markdown, find the element with matching data-word-index

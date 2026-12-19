@@ -1,4 +1,4 @@
-import { purgeCSSPlugin as purgecss } from "@fullhuman/postcss-purgecss"
+import purgecss from "@fullhuman/postcss-purgecss"
 
 export default {
   plugins: [

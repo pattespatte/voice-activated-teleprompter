@@ -57,7 +57,7 @@ export const contentSlice = createAppSlice({
   reducers: create => ({
     setContent: create.reducer((state, action: PayloadAction<{ content: string; isMarkdown?: boolean } | string>) => {
       let content: string
-      let isMarkdownFile = false
+      let isMarkdownFile: boolean
 
       if (typeof action.payload === 'string') {
         content = action.payload
