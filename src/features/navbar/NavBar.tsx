@@ -11,14 +11,12 @@ import {
   setFontSize,
   setMargin,
   setOpacity,
-  setScrollOffset,
   setLanguage,
   toggleChords,
   selectStatus,
   selectFontSize,
   selectMargin,
   selectOpacity,
-  selectScrollOffset,
   selectLanguage,
   selectShowChords,
 } from "./navbarSlice"
@@ -53,7 +51,6 @@ export const NavBar = () => {
   const fontSize = useAppSelector(selectFontSize)
   const margin = useAppSelector(selectMargin)
   const opacity = useAppSelector(selectOpacity)
-  const scrollOffset = useAppSelector(selectScrollOffset)
   const language = useAppSelector(selectLanguage)
   const showChords = useAppSelector(selectShowChords)
   // The debug slice is dev-only (tree-shaken from production builds), so guard
@@ -409,21 +406,6 @@ export const NavBar = () => {
                     dispatch(setOpacity(parseInt(e.currentTarget.value, 10)))
                   }
                   title="Brightness"
-                />
-              </div>
-              <div className="navbar-item slider">
-                <label htmlFor="line-position-slider" className="slider-label">Line position:</label>
-                <input
-                  id="line-position-slider"
-                  type="range"
-                  step="10"
-                  min="10"
-                  max="200"
-                  value={scrollOffset}
-                  onChange={e =>
-                    dispatch(setScrollOffset(parseInt(e.currentTarget.value, 10)))
-                  }
-                  title="Line position"
                 />
               </div>
             </>
