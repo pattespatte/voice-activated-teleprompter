@@ -17,6 +17,10 @@ $cyan-light: hsl(198, 100%, 84%);
 // Spotify green for the play button and the ChordPro banner's "Correct" button.
 $play: #1db954;
 $play-hover: #1aa34a;
+// Role tokens: semantic surfaces so the light/dark themes can redefine values
+// without touching class names. Chrome (navbar) sits slightly off the canvas.
+$surface: hsl(221, 14%, 8%);
+$canvas: $black;
 
 // Border-box everywhere so width: 100% + padding can never overflow a container
 *,
@@ -27,17 +31,21 @@ $play-hover: #1aa34a;
 
 // Utility classes
 
-// Background colors
-.is-black {
-  background-color: $black;
+// Background roles
+.has-background-surface {
+  background-color: $surface;
 }
 
-// Text colors
-.has-text-white {
+.has-background-canvas {
+  background-color: $canvas;
+}
+
+// Text roles
+.has-text-fg {
   color: $white;
 }
 
-.has-text-grey {
+.has-text-muted {
   color: $grey;
 }
 
@@ -109,11 +117,11 @@ $play-hover: #1aa34a;
   min-height: 44px;
   min-width: 44px;
 
-  &.has-text-grey {
+  &.has-text-muted {
     color: $grey;
   }
 
-  &.has-text-white {
+  &.has-text-fg {
     color: $white;
   }
 
@@ -128,7 +136,7 @@ $play-hover: #1aa34a;
     cursor: not-allowed;
   }
 
-  // Color modifiers (Bulma-style names, hand-rolled — no Bulma dependency).
+  // Color modifiers (state names, hand-rolled — no Bulma dependency).
   // Solid background + dark text for strong contrast on the dark debug panel.
   &.is-info {
     background-color: $cyan;
@@ -169,7 +177,7 @@ $play-hover: #1aa34a;
   // Outlined neutral variant for secondary actions on dark backgrounds
   // (e.g. the debug sidebar). The base .button's $grey-dark text is near-
   // invisible on the dark panel (~2:1 contrast); this raises it well above AA.
-  &.is-light {
+  &.is-secondary {
     background-color: transparent;
     border-color: $grey-lighter;
     color: $grey-lighter;
@@ -328,13 +336,13 @@ body {
   flex-wrap: wrap;
   align-items: stretch;
   flex-shrink: 0;
-  background-color: $black;
+  background-color: $surface;
   color: $white;
   min-height: 3.25rem;
   position: relative;
   border-bottom: 1px solid $grey-darker;
 
-  &.has-text-light {
+  &.has-text-chrome {
     color: $grey-lightest;
   }
 }
@@ -668,7 +676,7 @@ div.content {
     .navbar-menu {
       max-height: calc(100dvh - 4rem);
       overflow-y: auto;
-      background-color: hsl(221, 14%, 4%);
+      background-color: $surface;
       border-top: 1px solid hsl(221, 14%, 21%);
     }
 

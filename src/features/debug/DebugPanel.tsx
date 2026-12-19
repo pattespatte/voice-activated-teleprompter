@@ -182,7 +182,7 @@ Example: Amazing grace how sweet the sound"
             </button>
             <button
               type="button"
-              className="button is-small is-light"
+              className="button is-small is-secondary"
               onClick={() => dispatch(setDebugTranscript(""))}
             >
               Clear Input
