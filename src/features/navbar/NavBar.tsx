@@ -149,7 +149,7 @@ export const NavBar = () => {
 
   return (
     <nav
-      className="navbar is-black has-text-light is-unselectable"
+      className="navbar has-background-surface has-text-chrome is-unselectable"
       aria-label="main navigation"
     >
       {/* Mobile menu toggle - positioned on the right */}
@@ -217,7 +217,7 @@ export const NavBar = () => {
               <>
                 <button
                   type="button"
-                  className="button is-medium has-text-white"
+                  className="button is-medium has-text-fg"
                   onClick={() => setIsSheetOpen(true)}
                   title="Open"
                   aria-label="Open a file or URL"
@@ -231,7 +231,7 @@ export const NavBar = () => {
                 </button>
                 <button
                   type="button"
-                  className={`button is-medium has-text-white ${status === "editing" ? "editing" : ""}`}
+                  className={`button is-medium has-text-fg ${status === "editing" ? "editing" : ""}`}
                   onClick={handleToggleEdit}
                   title="Edit"
                   aria-label="Edit text"
@@ -267,7 +267,7 @@ export const NavBar = () => {
                     >
                       <button
                         type="button"
-                        className="button is-light open-sheet-item"
+                        className="button is-secondary open-sheet-item"
                         onClick={() => {
                           setIsSheetOpen(false)
                           fileInputRef.current?.click()
@@ -282,7 +282,7 @@ export const NavBar = () => {
                       </button>
                       <button
                         type="button"
-                        className="button is-light open-sheet-item"
+                        className="button is-secondary open-sheet-item"
                         onClick={() => {
                           setIsSheetOpen(false)
                           setShowUrlInput(true)
@@ -312,7 +312,7 @@ export const NavBar = () => {
                     />
                     <button
                       type="button"
-                      className="button is-small has-text-white"
+                      className="button is-small has-text-fg"
                       onClick={handleUrlLoad}
                       title="Load"
                       aria-label="Load URL"
@@ -323,7 +323,7 @@ export const NavBar = () => {
                 )}
                 <button
                   type="button"
-                  className="button is-medium has-text-white"
+                  className="button is-medium has-text-fg"
                   onClick={() => dispatch(resetTranscriptionIndices())}
                   title="Restart from the beginning"
                   aria-label="Restart from beginning"
@@ -335,7 +335,7 @@ export const NavBar = () => {
                 </button>
                 <button
                   type="button"
-                  className={`button is-medium ${showChords ? "has-text-white" : "has-text-grey"}`}
+                  className={`button is-medium ${showChords ? "has-text-fg" : "has-text-muted"}`}
                   onClick={() => dispatch(toggleChords())}
                   title={showChords ? "Hide chords" : "Show chords"}
                   aria-label={showChords ? "Hide chords" : "Show chords"}
@@ -351,7 +351,7 @@ export const NavBar = () => {
             {import.meta.env.DEV && (
               <button
                 type="button"
-                className={`button is-medium ${isDebugEnabled ? "is-warning" : "has-text-grey"}`}
+                className={`button is-medium ${isDebugEnabled ? "is-warning" : "has-text-muted"}`}
                 onClick={() => dispatch(toggleDebug())}
                 title={isDebugEnabled ? "Hide debug panel" : "Show debug panel"}
                 aria-label="Toggle debug mode"

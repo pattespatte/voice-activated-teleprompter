@@ -45,8 +45,6 @@ export default {
         "em",
         "i",
         "blockquote",
-        "has-text-white",
-        "has-background-black",
         "navbar-burger",
         "navbar-menu",
         "navbar-brand",

@@ -454,7 +454,7 @@ export const Content = () => {
                       : interimTranscriptIndex > 0 &&
                           textElement.index <= interimTranscriptIndex + 1
                             ? "interim-transcript"
-                            : "has-text-white"
+                            : "has-text-fg"
                   }
                   style={{
                     display: textElement.value.includes('\n') ? "inline" : "inline-block",
