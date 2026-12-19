@@ -3,12 +3,11 @@ import { createAppSlice } from "../../app/createAppSlice"
 import { detectLanguage } from "../../lib/locale"
 
 interface NavBarSliceState {
-  status: "editing" | "started" | "stopped"
-  fontSize: number
-  margin: number
-  opacity: number
-  scrollOffset: number
-  language: string
+	  status: "editing" | "started" | "stopped"
+	  fontSize: number
+	  margin: number
+	  opacity: number
+	  language: string
   showChords: boolean
   // Last error from a URL load (button or ?content= param). null = no error.
   urlLoadError: string | null
@@ -16,11 +15,10 @@ interface NavBarSliceState {
 
 const initialState: NavBarSliceState = {
   status: "stopped",
-  fontSize: 30,
-  margin: 10,
-  opacity: 80,
-  scrollOffset: 100,
-  language: detectLanguage(),
+	  fontSize: 30,
+	  margin: 10,
+	  opacity: 80,
+	  language: detectLanguage(),
   showChords: true,
   urlLoadError: null,
 }
@@ -57,15 +55,11 @@ export const navbarSlice = createAppSlice({
       state.margin = action.payload
     }),
 
-    setOpacity: create.reducer((state, action: PayloadAction<number>) => {
-      state.opacity = action.payload
-    }),
+	    setOpacity: create.reducer((state, action: PayloadAction<number>) => {
+	      state.opacity = action.payload
+	    }),
 
-    setScrollOffset: create.reducer((state, action: PayloadAction<number>) => {
-      state.scrollOffset = action.payload
-    }),
-
-    setLanguage: create.reducer((state, action: PayloadAction<string>) => {
+	    setLanguage: create.reducer((state, action: PayloadAction<string>) => {
       state.language = action.payload
       localStorage.setItem("teleprompter-language", action.payload)
     }),
@@ -85,9 +79,8 @@ export const navbarSlice = createAppSlice({
     selectStatus: state => state.status,
     selectFontSize: state => state.fontSize,
     selectMargin: state => state.margin,
-    selectOpacity: state => state.opacity,
-    selectScrollOffset: state => state.scrollOffset,
-    selectLanguage: state => state.language,
+	    selectOpacity: state => state.opacity,
+	    selectLanguage: state => state.language,
     selectShowChords: state => state.showChords,
     selectUrlLoadError: state => state.urlLoadError,
   },
@@ -98,22 +91,20 @@ export const {
   toggleEdit,
   start,
   stop,
-  setFontSize,
-  setMargin,
-  setOpacity,
-  setScrollOffset,
-  setLanguage,
+	  setFontSize,
+	  setMargin,
+	  setOpacity,
+	  setLanguage,
   toggleChords,
   setUrlLoadError,
 } = navbarSlice.actions
 
 export const {
   selectStatus,
-  selectFontSize,
-  selectMargin,
-  selectOpacity,
-  selectScrollOffset,
-  selectLanguage,
+	  selectFontSize,
+	  selectMargin,
+	  selectOpacity,
+	  selectLanguage,
   selectShowChords,
   selectUrlLoadError,
 } = navbarSlice.selectors

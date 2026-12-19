@@ -6,13 +6,12 @@ import { setContent, setFinalTranscriptIndex, setInterimTranscriptIndex } from "
 import { parseAllMetadata } from "../../lib/markdown-processor"
 
 import {
-  selectStatus,
-  selectFontSize,
-  selectMargin,
-  selectOpacity,
-  selectScrollOffset,
-  selectShowChords,
-} from "../navbar/navbarSlice"
+	  selectStatus,
+	  selectFontSize,
+	  selectMargin,
+	  selectOpacity,
+	  selectShowChords,
+	} from "../navbar/navbarSlice"
 
 import {
   selectRawText,
@@ -35,6 +34,10 @@ const spanMargin = (textElement: TextElement): string => {
   return "0"
 }
 
+// The reading line sits this many px below the container top. The former
+// "Line position" slider was removed, so the offset is fixed at its default.
+const READING_LINE_OFFSET_PX = 100
+
 export const Content = () => {
   const dispatch = useAppDispatch()
 
@@ -42,7 +45,6 @@ export const Content = () => {
   const fontSize = useAppSelector(selectFontSize)
   const margin = useAppSelector(selectMargin)
   const opacity = useAppSelector(selectOpacity)
-  const scrollOffset = useAppSelector(selectScrollOffset)
   const showChords = useAppSelector(selectShowChords)
   const rawText = useAppSelector(selectRawText)
   const textElements = useAppSelector(selectTextElements)
@@ -81,9 +83,9 @@ export const Content = () => {
   // Highest index highlighted so far — enables additive-only markdown highlighting
   const maxEverHighlightedRef = useRef<number>(-1);
   const prevFinalIndexRef = useRef<number>(-1);
-  const prevInterimIndexRef = useRef<number>(-1);
+	  const prevInterimIndexRef = useRef<number>(-1);
 
-  // Smooth scroll animation using lerp
+	  // Smooth scroll animation using lerp
   const animateScroll = () => {
     if (!containerRef.current) {
       animatingRef.current = false;
@@ -108,9 +110,9 @@ export const Content = () => {
   useEffect(() => {
     if (containerRef.current) {
       // Use the higher of final or interim transcript index
-      const currentTranscriptIndex = Math.max(finalTranscriptIndex, interimTranscriptIndex);
+	      const currentTranscriptIndex = Math.max(finalTranscriptIndex, interimTranscriptIndex);
 
-      // Detect if this is a click (significant backward jump) vs singing (forward progression)
+	      // Detect if this is a click (significant backward jump) vs singing (forward progression)
       // A jump of more than 5 words backward indicates a click
       const isClickJump = currentTranscriptIndex < prevTranscriptIndexRef.current - 5;
 
@@ -122,10 +124,10 @@ export const Content = () => {
         animatingRef.current = false;
       }
 
-      // Update previous index for next comparison
-      prevTranscriptIndexRef.current = currentTranscriptIndex;
+	      // Update previous index for next comparison
+	      prevTranscriptIndexRef.current = currentTranscriptIndex;
 
-      // Only scroll forward, never backward
+	      // Only scroll forward, never backward
       // Update the max index we've scrolled to
       if (currentTranscriptIndex > maxScrollIndexRef.current) {
         maxScrollIndexRef.current = currentTranscriptIndex;
@@ -150,7 +152,7 @@ export const Content = () => {
 
           // Calculate the element's position relative to the container
           const elementTop = elementRect.top - containerRect.top + containerRef.current.scrollTop;
-          const scrollToPosition = elementTop - scrollOffset;
+	          const scrollToPosition = elementTop - READING_LINE_OFFSET_PX;
 
           // Ensure we don't scroll to negative positions
           const finalScrollPosition = Math.max(scrollToPosition, 0);
@@ -178,7 +180,7 @@ export const Content = () => {
             }
           }
         }
-      } else if (currentTranscriptIndex < 0 && maxScrollIndexRef.current < 0) {
+	      } else if (currentTranscriptIndex < 0 && maxScrollIndexRef.current < 0) {
         lastScrollPositionRef.current = 0;
         targetScrollRef.current = 0;
         animatingRef.current = false;
@@ -186,9 +188,9 @@ export const Content = () => {
           top: 0,
           behavior: "auto",
         })
-      }
-    }
-  }, [scrollOffset, finalTranscriptIndex, interimTranscriptIndex, textElements, isMarkdown])
+	      }
+	    }
+	  }, [finalTranscriptIndex, interimTranscriptIndex, textElements, isMarkdown])
 
   // Efficient markdown highlighting - additive only, never blinks
   useEffect(() => {
@@ -279,10 +281,10 @@ export const Content = () => {
       return
     }
 
-    const containerHeight = containerRef.current.clientHeight
-    bottomSpacerRef.current.style.height = `${scrollOffset + containerHeight}px`
+	    const containerHeight = containerRef.current.clientHeight
+	    bottomSpacerRef.current.style.height = `${READING_LINE_OFFSET_PX + containerHeight}px`
 
-  }, [scrollOffset, isMarkdown ? 0 : textElements.length, isMarkdown, finalTranscriptIndex, interimTranscriptIndex])
+	  }, [isMarkdown ? 0 : textElements.length, isMarkdown, finalTranscriptIndex, interimTranscriptIndex])
 
   // Keyboard shortcuts: Space (play/pause), ESC (stop), Arrow keys (navigate)
   useEffect(() => {
