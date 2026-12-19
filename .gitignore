@@ -36,3 +36,4 @@ test-results/
 .zcode/
 .clavix/
 .playwright-mcp/
+.vite/
