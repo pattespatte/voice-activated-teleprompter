@@ -149,7 +149,7 @@ export default [
     },
   },
   {
-    ignores: ['dist/**', 'node_modules/**', 'tmp/**', 'eslint.config.js'],
+    ignores: ['dist/**', 'node_modules/**', 'tmp/**', '.vite/**', 'eslint.config.js'],
   },
   prettier,
 ];
