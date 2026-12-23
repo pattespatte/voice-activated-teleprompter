@@ -6,7 +6,7 @@ export default {
       content: [
         "./index.html",
         "./src/**/*.{js,ts,jsx,tsx}",
-        "./content/**/*.md",
+        "./content/**/*.{md,pro}",
       ],
       defaultExtractor: content => {
         // Extract as much as possible from content files

@@ -12,6 +12,7 @@ import {
 } from "../features/content/contentSlice"
 import SpeechRecognizer from "../lib/speech-recognizer"
 import { computeSpeechRecognitionTokenIndex } from "../lib/speech-matcher"
+import { hasRichTextExtension } from "../lib/markdown-processor"
 import { acquireWakeLock, releaseWakeLock } from "../lib/wake-lock"
 
 let speechRecognizer: SpeechRecognizer | null = null
@@ -20,8 +21,9 @@ let speechRecognizer: SpeechRecognizer | null = null
  * Fetches text content from a URL and loads it into the teleprompter.
  * Shared by the "Load from URL" button and the `?content=` query-param path.
  *
- * Validates the scheme is http(s), fetches, infers markdown from the pathname,
- * and dispatches `setContent` + `resetTranscriptionIndices`. On any failure
+ * Validates the scheme is http(s), fetches, routes markdown and ChordPro
+ * extensions from the pathname, and dispatches `setContent` +
+ * `resetTranscriptionIndices`. On any failure
  * (bad scheme, HTTP non-2xx, CORS/network), dispatches `setUrlLoadError` with
  * a friendly message.
  *
@@ -44,9 +46,7 @@ export const loadContentFromUrl =
       const response = await fetch(url)
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       const content = await response.text()
-      const pathname = new URL(url).pathname.toLowerCase()
-      const isMarkdown =
-        pathname.endsWith(".md") || pathname.endsWith(".markdown")
+      const isMarkdown = hasRichTextExtension(new URL(url).pathname)
       dispatch(setContent({ content, isMarkdown }))
       dispatch(resetTranscriptionIndices())
       return null

@@ -26,6 +26,7 @@ import {
   selectShowChords,
 } from "./navbarSlice"
 import { SUPPORTED_LOCALES } from "../../lib/locale"
+import { hasRichTextExtension, RICH_TEXT_EXTENSIONS } from "../../lib/markdown-processor"
 
 import {
   resetTranscriptionIndices,
@@ -115,7 +116,7 @@ export const NavBar = () => {
     const reader = new FileReader()
     reader.onload = e => {
       const content = e.target?.result as string
-      const isMarkdown = /\.(md|markdown)$/.test(file.name.toLowerCase())
+      const isMarkdown = hasRichTextExtension(file.name)
       dispatch(setContent({ content, isMarkdown }))
       dispatch(resetTranscriptionIndices())
       // Collapse the toolbar to give the freshly loaded text room.
@@ -267,7 +268,7 @@ export const NavBar = () => {
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".txt,.md,.markdown,text/plain,text/markdown"
+                  accept={[".txt", ...RICH_TEXT_EXTENSIONS.map(ext => `.${ext}`)].join(",")}
                   onChange={handleFileUpload}
                   style={{ display: "none" }}
                   aria-hidden="true"
@@ -300,7 +301,7 @@ export const NavBar = () => {
                       >
                         <span className="icon">📄</span>
                         From device
-                        <span className="is-sr-only">(.md or .txt file)</span>
+                        <span className="is-sr-only">(.md, .txt or ChordPro file)</span>
                       </button>
                       <button
                         type="button"
@@ -324,7 +325,7 @@ export const NavBar = () => {
                       ref={urlInputRef}
                       type="url"
                       className="input is-small url-input"
-                      placeholder="https://example.com/song.md"
+                      placeholder="https://example.com/song.pro"
                       value={urlInput}
                       onChange={e => setUrlInput(e.currentTarget.value)}
                       onKeyDown={e => {

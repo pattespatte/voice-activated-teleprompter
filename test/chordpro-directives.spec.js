@@ -2,6 +2,11 @@
 // Run with: bunx playwright test test/chordpro-directives.spec.js
 
 import { test, expect } from '@playwright/test'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+
+// Tests run from the repo root.
+const EXAMPLES_DIR = join('content', 'chordpro')
 
 /**
  * Upload markdown content and dismiss the ChordPro confirm banner if it
@@ -398,5 +403,50 @@ The [D] Camptown ladies sing this song,
     const html = await rendered.innerHTML()
     expect(html).toMatch(/<ruby><span[^>]*>Camptown<\/span><rt>D<\/rt><\/ruby>/)
     expect(html).toMatch(/<ruby><span[^>]*>wake<\/span><rt>Dm<\/rt><\/ruby>/)
+  })
+
+  test('ChordPro file extensions go through the ChordPro pipeline; .txt stays plain', async ({ page }) => {
+    await page.goto('http://localhost:5173/')
+    await page.waitForSelector('main.content-area')
+
+    for (const ext of ['pro', 'cho', 'chordpro', 'chopro', 'crd', 'chord', 'md', 'markdown']) {
+      await uploadMarkdown(page, `{t: Song ${ext}}\n[G]Hello [C]world\n`, `song.${ext}`)
+      // Wait for this upload: the previous render is still on screen until it lands
+      await expect(page.locator('.markdown-content h1'), `.${ext}`).toHaveText(`Song ${ext}`)
+      const html = await page.locator('.markdown-content').innerHTML()
+      expect(html, `.${ext}`).toContain('ruby')
+      expect(html, `.${ext}`).not.toContain('{t')
+    }
+
+    // Plain text keeps ChordPro markup verbatim
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'song.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('{t: Song txt}\n[G]Hello [C]world\n'),
+    })
+    const area = page.locator('main.content-area')
+    await expect(area).toContainText('[G]Hello')
+    expect(await area.innerHTML()).not.toContain('<ruby')
+  })
+
+  test('bundled content/chordpro examples render clean', async ({ page }) => {
+    await page.goto('http://localhost:5173/')
+    await page.waitForSelector('main.content-area')
+
+    const files = readdirSync(EXAMPLES_DIR).filter(f => f.endsWith('.pro')).sort()
+    expect(files.length).toBeGreaterThan(0)
+
+    for (const file of files) {
+      const song = readFileSync(join(EXAMPLES_DIR, file), 'utf8')
+      const title = song.match(/^\{t:\s*(.*?)\s*\}$/m)[1]
+      await uploadMarkdown(page, song, file)
+      // Wait for this upload: the previous render is still on screen until it lands
+      await expect(page.locator('.markdown-content h1'), file).toHaveText(title)
+
+      const html = await page.locator('.markdown-content').innerHTML()
+      expect(html, file).toContain('ruby')
+      // No raw directive text leaked (catches typos such as `{eoc}]`)
+      expect(html, file).not.toMatch(/\{[\w-]+/)
+    }
   })
 })

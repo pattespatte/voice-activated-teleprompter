@@ -2,23 +2,34 @@
 // Run with: bunx playwright test --project=chromium test/url-param-load.spec.js
 
 import { test, expect } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 
-const AMAZING_GRACE_URL =
-  'https://raw.githubusercontent.com/pattespatte/voice-activated-teleprompter/refs/heads/main/content/public-domain/amazing-grace.md'
+// Served from the bundled example rather than fetched from GitHub, so the test
+// needs no network and does not depend on this branch being on `main`. The .pro
+// path also covers ChordPro extension detection for URL loads.
+const AMAZING_GRACE_URL = 'https://example.test/amazing-grace.pro'
+// Tests run from the repo root.
+const AMAZING_GRACE = readFileSync('content/chordpro/amazing-grace.pro', 'utf8')
 
 test.describe('URL-param content load (?content=)', () => {
   test('loads song from ?content= on page load with no click', async ({ page }) => {
+    await page.route(AMAZING_GRACE_URL, route =>
+      route.fulfill({
+        status: 200,
+        contentType: 'text/plain',
+        headers: { 'access-control-allow-origin': '*' },
+        body: AMAZING_GRACE,
+      })
+    )
+
     // Navigate with the content param — the app should fetch and render.
     await page.goto(`http://localhost:5173/?content=${encodeURIComponent(AMAZING_GRACE_URL)}`)
     await page.waitForSelector('.markdown-content', { timeout: 15000 })
 
     const html = await page.locator('.markdown-content').innerHTML()
 
-    // Title renders (ChordPro {title: Amazing Grace} → <h1>)
+    // Title renders (ChordPro {t: Amazing Grace} → <h1>)
     expect(html).toMatch(/Amazing Grace/)
-
-    // Verse label renders ({start_of_verse: label="Verse 1"} → <h2>Verse 1</h2>)
-    expect(html).toMatch(/Verse 1/)
 
     // Lyrics present (word-span injector splits words, check individually)
     expect(html).toMatch(/grace/)
@@ -28,8 +39,7 @@ test.describe('URL-param content load (?content=)', () => {
     expect(html).toContain('rt>')
 
     // No raw directive text leaked
-    expect(html).not.toContain('{title')
-    expect(html).not.toContain('{start_of_verse')
+    expect(html).not.toMatch(/\{[\w-]+/)
 
     // The ?content= param persists in the URL (shareable/bookmarkable)
     expect(page.url()).toContain('content=')

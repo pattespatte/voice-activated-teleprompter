@@ -556,6 +556,20 @@ export const isMarkdownContent = (content: string): boolean => {
   return markdownPatterns.some(pattern => pattern.test(stripped))
 }
 
+// Extensions routed through the markdown + ChordPro pipeline (the `isMarkdown`
+// flag); anything else loads as plain text. chordpro.org lists .cho, .crd,
+// .chopro, .chord and .pro as common ChordPro extensions; .chordpro is also
+// widely used.
+export const RICH_TEXT_EXTENSIONS = [
+  'md', 'markdown', 'pro', 'cho', 'chordpro', 'chopro', 'crd', 'chord',
+]
+const RICH_TEXT_EXTENSION_REGEX = new RegExp(
+  `\\.(${RICH_TEXT_EXTENSIONS.join('|')})$`,
+  'i',
+)
+export const hasRichTextExtension = (name: string): boolean =>
+  RICH_TEXT_EXTENSION_REGEX.test(name)
+
 /**
  * Narrower check used to decide whether to show the "ChordPro syntax detected"
  * confirmation banner. Returns true only for ChordPro markers or YAML
