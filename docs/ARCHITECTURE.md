@@ -24,7 +24,7 @@ File upload and URL load share one entry point: the navbar's **Open** button sho
 2. Tokenization (`src/lib/word-tokenizer.ts`) — splits raw text into `TextElement[]` (tokens vs delimiters)
 3. Markdown detection & rendering (`src/lib/markdown-processor.ts`) — auto-detects Markdown, renders with `marked`
 4. ChordPro handling:
-   - Paste-time `[G]`/`[C]`-style chord detection → confirm banner (`ChordProConfirmBanner.tsx`); chords are positioned above lyrics ([ChordPro chords](https://www.chordpro.org/chordpro/chordpro-chords/))
+   - Paste-time `[G]`/`[C]`-style chord detection → confirm banner (`ChordProConfirmBanner.tsx`); chords are positioned above lyrics ([ChordPro chords](https://www.chordpro.org/chordpro/chordpro-chords/)); a chord attaches to the word after it whether glued (`[G]word`) or separated by a space (`[G] word`)
    - Directives routed by `stripChordProDirectives` (`markdown-processor.ts`): only `title` and structural section labels (`{start_of_chorus}`, `{start_of_verse}`, `{start_of_bridge}`, …) render as headers in the reading view. Every other metadata directive — `subtitle`, `comment`, `key`, `time`, `composer`, `year`, `capo`, … — is silent (consumed, not shown) and surfaced instead in the ℹ metadata popover (`Content.tsx`, via `parseAllMetadata`/`parseChordProDirectives`). `comment` collects every occurrence (frontmatter + mid-song cues); other keys keep the first value.
 5. HTML word injection (`src/lib/html-word-injector.ts`) — clickable per-word spans
 6. Rendering (`src/features/content/Content.tsx`) — display + scroll-to-word logic

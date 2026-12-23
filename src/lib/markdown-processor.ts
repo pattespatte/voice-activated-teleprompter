@@ -609,6 +609,11 @@ const CHORD_REGEX = new RegExp('\\[' + CHORD_SOURCE + '\\]')
 const CHORD_REGEX_GLOBAL = new RegExp('\\[' + CHORD_SOURCE + '\\]', 'g')
 const CHORD_STRIP_REGEX = new RegExp('\\[' + CHORD_SOURCE + '\\]', 'g')
 
+// First word of a text fragment, with any leading whitespace kept apart: a
+// chord may be separated from its word by a space ("[C] word"), the common
+// style in real-world ChordPro files, and it belongs to that next word.
+const FIRST_WORD_REGEX = /^(\s*)(\S+)(.*)/
+
 /**
  * Processes chords in ChordPro inline format [G]word.
  * Uses HTML <ruby> elements to position chords above words natively.
@@ -656,11 +661,11 @@ const processChords = (content: string): string => {
       if (!match || match.index === undefined) {
         // No more chords — attach pending chords to first word in remaining
         if (pendingChords.length > 0) {
-          const wordMatch = remaining.match(/^(\S+)(.*)/)
+          const wordMatch = remaining.match(FIRST_WORD_REGEX)
           if (wordMatch) {
-            result += emitRuby(wordMatch[1]) + wordMatch[2]
+            result += wordMatch[1] + emitRuby(wordMatch[2]) + wordMatch[3]
           } else {
-            result += emitPendingChordRubys()
+            result += remaining + emitPendingChordRubys()
           }
         } else {
           result += remaining
@@ -673,9 +678,9 @@ const processChords = (content: string): string => {
         const before = remaining.substring(0, match.index)
         if (pendingChords.length > 0) {
           // Attach pending chords to first word in 'before'
-          const wordMatch = before.match(/^(\S+)(.*)/)
-          if (wordMatch && wordMatch[1].length > 0) {
-            result += emitRuby(wordMatch[1]) + wordMatch[2]
+          const wordMatch = before.match(FIRST_WORD_REGEX)
+          if (wordMatch) {
+            result += wordMatch[1] + emitRuby(wordMatch[2]) + wordMatch[3]
           } else {
             result += before
           }

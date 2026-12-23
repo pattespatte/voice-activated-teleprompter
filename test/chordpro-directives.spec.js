@@ -375,4 +375,28 @@ more lyrics
     expect(popoverText).toMatch(/Hidden Cue One/)
     expect(popoverText).toMatch(/Mid-song cue/)
   })
+
+  test('a chord separated from its word by a space attaches to that word', async ({ page }) => {
+    await page.goto('http://localhost:5173/')
+    await page.waitForSelector('main.content-area')
+
+    // "[G] word" is the common style in real-world ChordPro files
+    const content = `{t: Spaced}
+The [D] Camptown ladies sing this song,
+[C] Beautiful dreamer [Dm] wake unto me
+`
+    await uploadMarkdown(page, content)
+
+    const rendered = page.locator('.markdown-content')
+    // No lyric words are lost (punctuation and chord names sit outside the spans)
+    const words = await rendered.locator('span[data-word-index]').allTextContents()
+    expect(words.join(' ')).toBe(
+      'The Camptown ladies sing this song Beautiful dreamer wake unto me',
+    )
+
+    // Each chord sits on the word that follows it
+    const html = await rendered.innerHTML()
+    expect(html).toMatch(/<ruby><span[^>]*>Camptown<\/span><rt>D<\/rt><\/ruby>/)
+    expect(html).toMatch(/<ruby><span[^>]*>wake<\/span><rt>Dm<\/rt><\/ruby>/)
+  })
 })
