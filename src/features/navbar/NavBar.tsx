@@ -301,7 +301,7 @@ export const NavBar = () => {
                       >
                         <span className="icon">📄</span>
                         From device
-                        <span className="is-sr-only">(.pro, .md, .txt or ChordPro file)</span>
+                        <span className="is-sr-only">(.cho, .md, .txt or ChordPro file)</span>
                       </button>
                       <button
                         type="button"
@@ -325,7 +325,7 @@ export const NavBar = () => {
                       ref={urlInputRef}
                       type="url"
                       className="input is-small url-input"
-                      placeholder="https://example.com/song.pro"
+                      placeholder="https://example.com/song.cho"
                       value={urlInput}
                       onChange={e => setUrlInput(e.currentTarget.value)}
                       onKeyDown={e => {

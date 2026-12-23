@@ -5,11 +5,11 @@ import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
 // Served from the bundled example rather than fetched from GitHub, so the test
-// needs no network and does not depend on this branch being on `main`. The .pro
+// needs no network and does not depend on this branch being on `main`. The .cho
 // path also covers ChordPro extension detection for URL loads.
-const AMAZING_GRACE_URL = 'https://example.test/amazing-grace.pro'
+const AMAZING_GRACE_URL = 'https://example.test/amazing-grace.cho'
 // Tests run from the repo root.
-const AMAZING_GRACE = readFileSync('content/chordpro/amazing-grace.pro', 'utf8')
+const AMAZING_GRACE = readFileSync('content/chordpro/amazing-grace.cho', 'utf8')
 
 test.describe('URL-param content load (?content=)', () => {
   test('loads song from ?content= on page load with no click', async ({ page }) => {

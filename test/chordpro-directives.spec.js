@@ -409,7 +409,7 @@ The [D] Camptown ladies sing this song,
     await page.goto('http://localhost:5173/')
     await page.waitForSelector('main.content-area')
 
-    for (const ext of ['pro', 'cho', 'chordpro', 'chopro', 'crd', 'chord', 'md', 'markdown']) {
+    for (const ext of ['cho', 'crd', 'chopro', 'chord', 'pro', 'chordpro', 'md', 'markdown']) {
       await uploadMarkdown(page, `{t: Song ${ext}}\n[G]Hello [C]world\n`, `song.${ext}`)
       // Wait for this upload: the previous render is still on screen until it lands
       await expect(page.locator('.markdown-content h1'), `.${ext}`).toHaveText(`Song ${ext}`)
@@ -433,7 +433,7 @@ The [D] Camptown ladies sing this song,
     await page.goto('http://localhost:5173/')
     await page.waitForSelector('main.content-area')
 
-    const files = readdirSync(EXAMPLES_DIR).filter(f => f.endsWith('.pro')).sort()
+    const files = readdirSync(EXAMPLES_DIR).filter(f => f.endsWith('.cho')).sort()
     expect(files.length).toBeGreaterThan(0)
 
     for (const file of files) {
