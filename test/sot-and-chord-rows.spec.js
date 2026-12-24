@@ -15,9 +15,9 @@ const uploadMarkdown = async (page, content, filename = 'test.md') => {
   await page.locator('button[title="Upload text file"]').click()
   await page.waitForTimeout(300)
 
-  const correctBtn = page.locator('button:has-text("Correct")')
-  if (await correctBtn.isVisible().catch(() => false)) {
-    await correctBtn.click()
+  const correctRadio = page.locator('input[name="chordpro-confirm"][value="correct"]')
+  if (await correctRadio.isVisible().catch(() => false)) {
+    await correctRadio.click()
     await page.waitForTimeout(200)
   }
 

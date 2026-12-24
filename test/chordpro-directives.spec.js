@@ -25,9 +25,9 @@ const uploadMarkdown = async (page, content, filename = 'test.md') => {
 
   // The ChordPro confirm banner may appear. Dismiss it (it renders anyway,
   // but dismissing avoids the banner obscuring the content area).
-  const correctBtn = page.locator('button:has-text("Correct")')
-  if (await correctBtn.isVisible().catch(() => false)) {
-    await correctBtn.click()
+  const correctRadio = page.locator('input[name="chordpro-confirm"][value="correct"]')
+  if (await correctRadio.isVisible().catch(() => false)) {
+    await correctRadio.click()
     await page.waitForTimeout(200)
   }
 

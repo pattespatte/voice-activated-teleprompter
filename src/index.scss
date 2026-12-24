@@ -14,7 +14,7 @@ $cyan: var(--cyan);
 // Hover tint for links and the ℹ button: lighter than the resting $cyan so
 // hover still reads as a change (yellow is no longer a hover colour).
 $cyan-light: var(--cyan-light);
-// Spotify green for the play button and the ChordPro banner's "Correct" button.
+// Spotify green for the play button.
 $play: #1db954;
 $play-hover: #1aa34a;
 // Role tokens as CSS custom properties: semantic surfaces so the light/dark
@@ -966,7 +966,6 @@ input[type="range"] {
 input:focus,
 select:focus,
 textarea:focus,
-.chordpro-confirm-btn:focus,
 .url-load-error-dismiss:focus {
   outline: 2px solid $cyan;
   outline-offset: 2px;
@@ -1514,67 +1513,64 @@ textarea:focus,
   }
 }
 
-// ChordPro detection confirmation banner
+// ChordPro detection confirmation toast (small, upper-right corner so it does
+// not cover the main content). Mirrors the UrlLoadError banner's z-index so the
+// two never overlap in practice (only one can be visible at a time).
 .chordpro-confirm-banner {
   position: fixed;
   top: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
+  right: 1rem;
   z-index: 200;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
-  max-width: calc(100vw - 2rem);
-  padding: 0.6rem 0.9rem;
+  gap: 0.75rem;
+  max-width: 260px;
+  padding: 0.5rem 0.75rem;
   background-color: $grey-darker;
   border: 1px solid $grey-dark;
   border-radius: 6px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   color: $white;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
 }
 
 .chordpro-confirm-message {
   white-space: nowrap;
+  font-size: 0.9rem;
+  flex: none;
 }
 
 .chordpro-confirm-actions {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.6rem;
+  align-items: center;
+  flex-wrap: wrap;
 }
 
-.chordpro-confirm-btn {
+.chordpro-confirm-radio {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 0.4em 0.9em;
-  min-height: 36px;
-  font-size: 0.9rem;
-  border-radius: 4px;
-  border: 1px solid transparent;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: $grey-light;
   cursor: pointer;
-  transition: all 0.2s ease;
+  line-height: 1;
 
-  &.correct {
-    background-color: $play;
-    border-color: $play;
-    color: $white;
-
-    &:hover {
-      background-color: $play-hover;
-      border-color: $play-hover;
-    }
+  input {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    accent-color: $cyan;
+    cursor: pointer;
   }
 
-  &.incorrect {
-    background-color: transparent;
-    border-color: $grey;
-    color: $grey-light;
+  &:hover {
+    color: $white;
+  }
 
-    &:hover {
-      background-color: rgba(255, 255, 255, 0.05);
-      color: $white;
-    }
+  .chordpro-confirm-label {
+    white-space: nowrap;
   }
 }
 
@@ -1583,6 +1579,12 @@ textarea:focus,
     font-size: 0.85rem;
     gap: 0.6rem;
     padding: 0.5rem 0.7rem;
+  }
+
+  .chordpro-confirm-actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
   }
 
   .chordpro-confirm-message {
@@ -1757,11 +1759,6 @@ html.is-color-light {
   .button.is-secondary:hover {
     background-color: rgba(0, 0, 0, 0.08);
     border-color: var(--border);
-    color: var(--fg);
-  }
-
-  .chordpro-confirm-btn.incorrect:hover {
-    background-color: rgba(0, 0, 0, 0.05);
     color: var(--fg);
   }
 

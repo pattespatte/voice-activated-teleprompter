@@ -7,10 +7,26 @@ import { hasChordProOrFrontmatter } from "../../lib/markdown-processor"
 // Auto-confirm the detection as "Correct" after this delay.
 const AUTO_CONFIRM_MS = 6000
 
+const CheckIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+)
+
+const CrossIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+)
+
 /**
- * Brief confirmation shown when rendered content is detected as ChordPro
- * (or YAML frontmatter). Lets the user override a false-positive detection:
- * [Incorrect] re-renders as plain text. Visibility is derived from state.
+ * Small confirmation toast shown in the upper corner when rendered content is
+ * detected as ChordPro (or YAML frontmatter). Lets the user override a
+ * false-positive detection with two radio buttons:
+ * [Correct] keeps the markdown/ChordPro pipeline; [Incorrect] re-renders as
+ * plain text. [Correct] is the default and is auto-applied after a short delay.
+ * Visibility is derived from state.
  */
 export const ChordProConfirmBanner = () => {
   const dispatch = useAppDispatch()
@@ -39,22 +55,28 @@ export const ChordProConfirmBanner = () => {
   return (
     <div className="chordpro-confirm-banner" role="status" aria-live="polite">
       <span className="chordpro-confirm-message">ChordPro syntax detected</span>
-      <div className="chordpro-confirm-actions">
-        <button
-          type="button"
-          className="chordpro-confirm-btn correct"
-          onClick={() => dispatch(confirmChordPro())}
-          autoFocus
-        >
-          Correct
-        </button>
-        <button
-          type="button"
-          className="chordpro-confirm-btn incorrect"
-          onClick={() => dispatch(rejectChordPro())}
-        >
-          Incorrect
-        </button>
+      <div className="chordpro-confirm-actions" role="radiogroup" aria-label="Is the ChordPro detection correct?">
+        <label className="chordpro-confirm-radio">
+          <input
+            type="radio"
+            name="chordpro-confirm"
+            value="correct"
+            autoFocus
+            onChange={() => dispatch(confirmChordPro())}
+          />
+          <span className="chordpro-confirm-label">Correct</span>
+          <CheckIcon />
+        </label>
+        <label className="chordpro-confirm-radio">
+          <input
+            type="radio"
+            name="chordpro-confirm"
+            value="incorrect"
+            onChange={() => dispatch(rejectChordPro())}
+          />
+          <span className="chordpro-confirm-label">Incorrect</span>
+          <CrossIcon />
+        </label>
       </div>
     </div>
   )
