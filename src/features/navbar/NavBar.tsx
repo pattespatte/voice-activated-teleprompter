@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from "../../app/hooks"
 import {
   startTeleprompter,
   stopTeleprompter,
+  restartTeleprompter,
   changeLanguage,
   loadContentFromUrl,
 } from "../../app/thunks"
@@ -24,6 +25,7 @@ import {
   selectOpacity,
   selectLanguage,
   selectShowChords,
+  selectUiStrings,
 } from "./navbarSlice"
 import { SUPPORTED_LOCALES } from "../../lib/locale"
 import { hasRichTextExtension, RICH_TEXT_EXTENSIONS } from "../../lib/markdown-processor"
@@ -64,6 +66,8 @@ export const NavBar = () => {
   const opacity = useAppSelector(selectOpacity)
   const language = useAppSelector(selectLanguage)
   const showChords = useAppSelector(selectShowChords)
+  // Translated labels for every navbar control; follows navbar.language.
+  const ui = useAppSelector(selectUiStrings)
   // The debug slice is dev-only (tree-shaken from production builds), so guard
   // the selector against the slice being absent. Always false in production.
   const isDebugEnabled = useAppSelector(state =>
@@ -189,17 +193,17 @@ export const NavBar = () => {
             }
             title={
               !isSpeechSupported
-                ? "Speech recognition not supported in this browser"
+                ? ui.speechUnsupported
                 : status === "stopped" || status === "editing"
-                  ? "Start teleprompter (keyboard shortcut: P)"
-                  : "Stop teleprompter (keyboard shortcut: P)"
+                  ? ui.startTeleprompterTitle
+                  : ui.stopTeleprompterTitle
             }
             aria-label={
               !isSpeechSupported
-                ? "Speech recognition not supported"
+                ? ui.speechUnsupportedAria
                 : status === "stopped" || status === "editing"
-                  ? "Start teleprompter, press P key to start"
-                  : "Stop teleprompter, press P key to stop"
+                  ? ui.startTeleprompterAria
+                  : ui.stopTeleprompterAria
             }
           >
             <span className="icon">
@@ -250,26 +254,26 @@ export const NavBar = () => {
                   type="button"
                   className="button is-medium has-text-fg"
                   onClick={() => setIsSheetOpen(true)}
-                  title="Open"
-                  aria-label="Open a file or URL"
+                  title={ui.open}
+                  aria-label={ui.openFileOrUrl}
                   aria-haspopup="dialog"
                   aria-expanded={isSheetOpen}
                 >
                   <span className="icon">📂</span>
-                  <span className="is-hidden-mobile">Open</span>
+                  <span className="is-hidden-mobile">{ui.open}</span>
                 </button>
                 <button
                   type="button"
                   className={`button is-medium has-text-fg ${status === "editing" ? "editing" : ""}`}
                   onClick={handleToggleEdit}
-                  title="Edit"
-                  aria-label="Edit text"
+                  title={ui.edit}
+                  aria-label={ui.editText}
                 >
                   <span className="icon">✏</span>
                   <span
                     className={`is-hidden-mobile${status === "editing" ? " is-italic" : ""}`}
                   >
-                    {status === "editing" ? "Save" : "Edit"}
+                    {status === "editing" ? ui.save : ui.edit}
                   </span>
                 </button>
                 <input
@@ -294,7 +298,7 @@ export const NavBar = () => {
                       className="open-sheet"
                       role="dialog"
                       aria-modal="true"
-                      aria-label="Open content"
+                      aria-label={ui.openContent}
                       onClick={e => e.stopPropagation()}
                     >
                       <button
@@ -304,11 +308,11 @@ export const NavBar = () => {
                           setIsSheetOpen(false)
                           fileInputRef.current?.click()
                         }}
-                        title="Upload text file"
+                        title={ui.uploadFileTitle}
                       >
                         <span className="icon">📄</span>
-                        From device
-                        <span className="is-sr-only">(.cho, .md, .txt or ChordPro file)</span>
+                        {ui.fromDevice}
+                        <span className="is-sr-only">{ui.fromDeviceHint}</span>
                       </button>
                       <button
                         type="button"
@@ -318,10 +322,10 @@ export const NavBar = () => {
                           setShowUrlInput(true)
                           setTimeout(() => urlInputRef.current?.focus(), 50)
                         }}
-                        title="Load from URL"
+                        title={ui.loadFromUrlTitle}
                       >
                         <span className="icon">🔗</span>
-                        From URL
+                        {ui.fromUrl}
                       </button>
                     </div>
                   </div>
@@ -338,40 +342,46 @@ export const NavBar = () => {
                       onKeyDown={e => {
                         if (e.key === "Enter") handleUrlLoad()
                       }}
-                      aria-label="URL to load"
+                      aria-label={ui.urlToLoad}
                     />
                     <button
                       type="button"
                       className="button is-small has-text-fg"
                       onClick={handleUrlLoad}
-                      title="Load"
+                      title={ui.load}
                       aria-label="Load URL"
                     >
-                      Load
+                      {ui.load}
                     </button>
                   </div>
                 )}
-                <button
-                  type="button"
-                  className="button is-medium has-text-fg"
-                  onClick={() => dispatch(resetTranscriptionIndices())}
-                  title="Restart from the beginning"
-                  aria-label="Restart from beginning"
-                >
-                  <span className="icon">↻</span>
-                  <span className="is-hidden-mobile">Restart</span>
-                </button>
-                <button
-                  type="button"
-                  className={`button is-medium ${showChords ? "has-text-fg" : "has-text-muted"}`}
-                  onClick={() => dispatch(toggleChords())}
-                  title={showChords ? "Hide chords" : "Show chords"}
-                  aria-label={showChords ? "Hide chords" : "Show chords"}
-                >
-                  <span className="icon">{showChords ? "♪" : "♯"}</span>
-                  <span className="is-hidden-mobile">Chords</span>
-                </button>
               </>
+            ) : null}
+
+            {/* Restart stays available while playing: it stops the teleprompter
+                and puts the currently loaded transcript back at the top. */}
+            <button
+              type="button"
+              className="button is-medium has-text-fg"
+              onClick={() => dispatch(restartTeleprompter())}
+              title={ui.restartTitle}
+              aria-label={ui.restartAriaLabel}
+            >
+              <span className="icon">↻</span>
+              <span className="is-hidden-mobile">{ui.restart}</span>
+            </button>
+
+            {status !== "started" ? (
+              <button
+                type="button"
+                className={`button is-medium ${showChords ? "has-text-fg" : "has-text-muted"}`}
+                onClick={() => dispatch(toggleChords())}
+                title={showChords ? ui.hideChords : ui.showChords}
+                aria-label={showChords ? ui.hideChords : ui.showChords}
+              >
+                <span className="icon">{showChords ? "♪" : "♯"}</span>
+                <span className="is-hidden-mobile">{ui.chords}</span>
+              </button>
             ) : null}
 
             {import.meta.env.DEV && (
@@ -394,7 +404,7 @@ export const NavBar = () => {
             <>
               <div className="navbar-item slider">
                 <label htmlFor="font-size-slider" className="slider-label">
-                  Font size:
+                  {ui.fontSizeLabel}
                 </label>
                 <input
                   id="font-size-slider"
@@ -406,12 +416,12 @@ export const NavBar = () => {
                   onChange={e =>
                     dispatch(setFontSize(parseInt(e.currentTarget.value, 10)))
                   }
-                  title="Font size"
+                  title={ui.fontSizeTitle}
                 />
               </div>
               <div className="navbar-item slider">
                 <label htmlFor="margin-slider" className="slider-label">
-                  Margin:
+                  {ui.marginLabel}
                 </label>
                 <input
                   id="margin-slider"
@@ -423,12 +433,12 @@ export const NavBar = () => {
                   onChange={e =>
                     dispatch(setMargin(parseInt(e.currentTarget.value, 10)))
                   }
-                  title="Margin"
+                  title={ui.marginTitle}
                 />
               </div>
               <div className="navbar-item slider">
                 <label htmlFor="brightness-slider" className="slider-label">
-                  Brightness:
+                  {ui.brightnessLabel}
                 </label>
                 <input
                   id="brightness-slider"
@@ -440,7 +450,7 @@ export const NavBar = () => {
                   onChange={e =>
                     dispatch(setOpacity(parseInt(e.currentTarget.value, 10)))
                   }
-                  title="Brightness"
+                  title={ui.brightnessTitle}
                 />
               </div>
               <ColorModeToggle />
@@ -460,7 +470,7 @@ export const NavBar = () => {
                         dispatch(changeLanguage(newLanguage))
                         dispatch(updateInitialTextForLanguage(newLanguage))
                       }}
-                      title="Select Language"
+                      title={ui.selectLanguage}
                     >
                       {Object.keys(SUPPORTED_LOCALES).map(locale => {
                         const label =

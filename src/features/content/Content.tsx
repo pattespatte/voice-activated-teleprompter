@@ -1,6 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import type { TextElement } from "../../lib/word-tokenizer"
-import { escape } from "html-escaper"
 import { useAppDispatch, useAppSelector } from "../../app/hooks"
 import { setContent, setFinalTranscriptIndex, setInterimTranscriptIndex } from "./contentSlice"
 import { parseAllMetadata } from "../../lib/markdown-processor"
@@ -20,6 +19,7 @@ import {
   selectInterimTranscriptIndex,
   selectIsMarkdown,
   selectProcessedHtml,
+  selectResetCount,
 } from "./contentSlice"
 
 import { startTeleprompter, stopTeleprompter } from "../../app/thunks"
@@ -33,6 +33,64 @@ const spanMargin = (textElement: TextElement): string => {
   if (textElement.value === '" ') return "0 .25rem 0 -.25rem"
   return "0"
 }
+
+// Highlight state of one plain-text word: everything before the current (or
+// last detected) word is final, the current word is interim-highlighted.
+// Both states are applied imperatively by the highlight effect below — like
+// the markdown spans, plain-text spans carry data-word-index and React never
+// re-renders them on transcript index updates.
+interface WordSpanProps {
+  textElement: TextElement
+  onWordClick: (index: number) => void
+}
+
+const WordSpan = memo(function WordSpan({
+  textElement,
+  onWordClick,
+}: WordSpanProps) {
+  return (
+    <span
+      data-word-index={textElement.index}
+      onClick={() => onWordClick(textElement.index)}
+      className="has-text-fg"
+      style={{
+        display: textElement.value.includes('\n') ? "inline" : "inline-block",
+        margin: spanMargin(textElement),
+        cursor: 'pointer',
+        // Newlines inside delimiter tokens render as line breaks. The value
+        // is rendered as a text child (React escapes it), so no per-span
+        // innerHTML parsing or manual escaping is needed.
+        whiteSpace: "pre-line",
+      }}
+    >
+      {textElement.value}
+    </span>
+  )
+})
+
+interface PlainTextWordsProps {
+  textElements: TextElement[]
+  onWordClick: (index: number) => void
+}
+
+// Memoized on the token list: re-renders only when the content itself changes,
+// never on transcript index updates.
+const PlainTextWords = memo(function PlainTextWords({
+  textElements,
+  onWordClick,
+}: PlainTextWordsProps) {
+  return (
+    <>
+      {textElements.map(textElement => (
+        <WordSpan
+          key={textElement.index}
+          textElement={textElement}
+          onWordClick={onWordClick}
+        />
+      ))}
+    </>
+  )
+})
 
 // The reading line sits this many px below the container top. The former
 // "Line position" slider was removed, so the offset is fixed at its default.
@@ -52,6 +110,21 @@ export const Content = () => {
   const interimTranscriptIndex = useAppSelector(selectInterimTranscriptIndex)
   const isMarkdown = useAppSelector(selectIsMarkdown)
   const processedHtml = useAppSelector(selectProcessedHtml)
+  const resetCount = useAppSelector(selectResetCount)
+
+  // Stable click handler for WordSpan: keeps memoized spans from re-rendering.
+  const handleWordClick = useCallback(
+    (wordIndex: number) => {
+      dispatch(setFinalTranscriptIndex(wordIndex - 1))
+      dispatch(setInterimTranscriptIndex(wordIndex - 1))
+    },
+    [dispatch],
+  )
+
+  // Latest transcript indices for the keyboard handler below, which would
+  // otherwise re-bind its window listener on every speech result.
+  const indicesRef = useRef({ final: finalTranscriptIndex, interim: interimTranscriptIndex })
+  indicesRef.current = { final: finalTranscriptIndex, interim: interimTranscriptIndex }
 
   // Slider values are passed as CSS custom properties (consumed by the
   // .content rule in index.scss). Inline font-size/padding would override
@@ -64,7 +137,6 @@ export const Content = () => {
   } as CSSProperties
 
   const containerRef = useRef<null | HTMLDivElement>(null)
-  const lastRef = useRef<null | HTMLDivElement>(null)
   const bottomSpacerRef = useRef<null | HTMLDivElement>(null)
   
   // Track the highest index we've scrolled to to ensure unidirectional scrolling
@@ -76,6 +148,16 @@ export const Content = () => {
   // Target scroll position for smooth interpolation
   const targetScrollRef = useRef<number>(0);
   const animatingRef = useRef<boolean>(false);
+
+  // rAF id of the in-flight lerp frame, so a restart can cancel it
+  const scrollRafRef = useRef<number>(0);
+
+  // prefers-reduced-motion: skip the lerp and jump straight to the target.
+  // MediaQueryList.matches is live, so an OS-level change applies on the next
+  // scroll update.
+  const reducedMotionQueryRef = useRef<MediaQueryList>(
+    window.matchMedia("(prefers-reduced-motion: reduce)")
+  );
 
   // Track previous transcript index to detect click jumps (backward navigation)
   const prevTranscriptIndexRef = useRef<number>(-1);
@@ -104,8 +186,34 @@ export const Content = () => {
 
     // Lerp: move 20% of remaining distance per frame
     containerRef.current.scrollTop = current + diff * 0.2;
-    requestAnimationFrame(animateScroll);
+    scrollRafRef.current = requestAnimationFrame(animateScroll);
   };
+
+  // A transcription reset (Restart button, freshly loaded content, ChordPro
+  // rejection) must also clear the DOM-side state the store cannot see:
+  // the unidirectional-scroll refs and the lerp animation would otherwise pin
+  // the view at the old position, and highlight classes on rendered markdown
+  // spans would survive the reset (React never rewrites unchanged
+  // dangerouslySetInnerHTML). Declared before the scroll effect below so both
+  // run in that order on the same commit.
+  useEffect(() => {
+    maxScrollIndexRef.current = -1
+    lastScrollPositionRef.current = 0
+    targetScrollRef.current = 0
+    animatingRef.current = false
+    if (scrollRafRef.current) {
+      cancelAnimationFrame(scrollRafRef.current)
+      scrollRafRef.current = 0
+    }
+    prevTranscriptIndexRef.current = -1
+    maxEverHighlightedRef.current = -1
+    prevFinalIndexRef.current = -1
+    prevInterimIndexRef.current = -1
+    containerRef.current?.querySelectorAll("[data-word-index]").forEach(span => {
+      span.classList.remove("final-transcript", "interim-transcript")
+    })
+    containerRef.current?.scrollTo({ top: 0, behavior: "auto" })
+  }, [resetCount])
 
   useEffect(() => {
     if (containerRef.current) {
@@ -132,18 +240,13 @@ export const Content = () => {
       if (currentTranscriptIndex > maxScrollIndexRef.current) {
         maxScrollIndexRef.current = currentTranscriptIndex;
 
-        let targetElement: HTMLElement | null
-
-        if (isMarkdown) {
-          // For markdown, find the element with matching data-word-index
-          // currentTranscriptIndex is token.index - 1 from the thunk, so +1 gives the token.index
-          targetElement =
-            containerRef.current.querySelector(`[data-word-index="${currentTranscriptIndex + 1}"]`) ||
-            containerRef.current.querySelector(`[data-word-index="${currentTranscriptIndex}"]`)
-        } else {
-          // For plain text, use the ref
-          targetElement = lastRef.current
-        }
+        // Both markdown and plain-text spans carry data-word-index.
+        // currentTranscriptIndex is token.index - 1 from the thunk, so +1 gives
+        // the token index. Markdown may skip indices (tokens that never made it
+        // into the HTML), so fall back to the exact index.
+        const targetElement =
+          containerRef.current.querySelector(`[data-word-index="${currentTranscriptIndex + 1}"]`) ||
+          containerRef.current.querySelector(`[data-word-index="${currentTranscriptIndex}"]`)
 
         if (targetElement && containerRef.current) {
           // Calculate the position to center the current word
@@ -165,7 +268,13 @@ export const Content = () => {
           lastScrollPositionRef.current = actualScrollPosition;
 
           if (isClickJump) {
-            // Click jumps: instant scroll
+            // Click jumps: instant scroll. Stop any in-flight lerp first so it
+            // cannot fight the jump with a stale target.
+            animatingRef.current = false;
+            if (scrollRafRef.current) {
+              cancelAnimationFrame(scrollRafRef.current)
+              scrollRafRef.current = 0
+            }
             containerRef.current.scrollTo({
               top: actualScrollPosition,
               behavior: "auto",
@@ -174,9 +283,17 @@ export const Content = () => {
           } else {
             // Forward progression: smooth interpolated scroll
             targetScrollRef.current = actualScrollPosition;
-            if (!animatingRef.current) {
+            if (reducedMotionQueryRef.current.matches) {
+              // prefers-reduced-motion: no animation, jump to the target
+              animatingRef.current = false;
+              if (scrollRafRef.current) {
+                cancelAnimationFrame(scrollRafRef.current)
+                scrollRafRef.current = 0
+              }
+              containerRef.current.scrollTop = actualScrollPosition
+            } else if (!animatingRef.current) {
               animatingRef.current = true;
-              requestAnimationFrame(animateScroll);
+              scrollRafRef.current = requestAnimationFrame(animateScroll);
             }
           }
         }
@@ -184,6 +301,10 @@ export const Content = () => {
         lastScrollPositionRef.current = 0;
         targetScrollRef.current = 0;
         animatingRef.current = false;
+        if (scrollRafRef.current) {
+          cancelAnimationFrame(scrollRafRef.current)
+          scrollRafRef.current = 0
+        }
         containerRef.current.scrollTo({
           top: 0,
           behavior: "auto",
@@ -192,9 +313,12 @@ export const Content = () => {
 	    }
 	  }, [finalTranscriptIndex, interimTranscriptIndex, textElements, isMarkdown])
 
-  // Efficient markdown highlighting - additive only, never blinks
+  // Efficient highlighting - additive only, never blinks. Serves both render
+  // modes: markdown word spans and plain-text word spans both carry
+  // data-word-index, and applying classes imperatively keeps transcript index
+  // updates off the React render path entirely.
   useEffect(() => {
-    if (!isMarkdown || !containerRef.current) {
+    if (!containerRef.current) {
       return
     }
 
@@ -254,7 +378,7 @@ export const Content = () => {
       }
     })
 
-    // Handle interim highlight: move the yellow "current word" marker
+    // Handle interim highlight: move the current-word marker
     // First remove previous interim highlight
     const prevInterimTarget = prevInterim + 1
     const prevInterimSpan = container.querySelector(`[data-word-index="${prevInterimTarget}"]`)
@@ -274,8 +398,12 @@ export const Content = () => {
         interimSpan.classList.add('interim-transcript')
       }
     }
-  }, [finalTranscriptIndex, interimTranscriptIndex, isMarkdown])
+  }, [finalTranscriptIndex, interimTranscriptIndex])
 
+  // The bottom spacer only depends on the container's height, which follows
+  // the content length, font size and margin — not the transcript index.
+  // Keeping index changes out of the deps avoids a forced layout read on
+  // every speech result.
   useLayoutEffect(() => {
     if (!containerRef.current || !bottomSpacerRef.current) {
       return
@@ -284,7 +412,7 @@ export const Content = () => {
 	    const containerHeight = containerRef.current.clientHeight
 	    bottomSpacerRef.current.style.height = `${READING_LINE_OFFSET_PX + containerHeight}px`
 
-	  }, [isMarkdown ? 0 : textElements.length, isMarkdown, finalTranscriptIndex, interimTranscriptIndex])
+	  }, [isMarkdown ? 0 : textElements.length, isMarkdown, fontSize, margin])
 
   // Keyboard shortcuts: Space (play/pause), ESC (stop), Arrow keys (navigate)
   useEffect(() => {
@@ -306,6 +434,8 @@ export const Content = () => {
         ? (containerRef.current?.querySelectorAll('[data-word-index]').length || 0) - 1
         : textElements.length - 1;
 
+      const { final: finalIndex, interim: interimIndex } = indicesRef.current;
+
       if (event.code === "Escape") {
         event.preventDefault();
         dispatch(stopTeleprompter());
@@ -318,20 +448,20 @@ export const Content = () => {
         }
       } else if (event.code === "ArrowUp") {
         event.preventDefault();
-        dispatch(setFinalTranscriptIndex(Math.max(-1, finalTranscriptIndex - 15)));
-        dispatch(setInterimTranscriptIndex(Math.max(-1, interimTranscriptIndex - 15)));
+        dispatch(setFinalTranscriptIndex(Math.max(-1, finalIndex - 15)));
+        dispatch(setInterimTranscriptIndex(Math.max(-1, interimIndex - 15)));
       } else if (event.code === "ArrowLeft") {
         event.preventDefault();
-        dispatch(setFinalTranscriptIndex(Math.max(-1, finalTranscriptIndex - 5)));
-        dispatch(setInterimTranscriptIndex(Math.max(-1, interimTranscriptIndex - 5)));
+        dispatch(setFinalTranscriptIndex(Math.max(-1, finalIndex - 5)));
+        dispatch(setInterimTranscriptIndex(Math.max(-1, interimIndex - 5)));
       } else if (event.code === "ArrowDown") {
         event.preventDefault();
-        dispatch(setFinalTranscriptIndex(Math.min(maxIndex, finalTranscriptIndex + 15)));
-        dispatch(setInterimTranscriptIndex(Math.min(maxIndex, interimTranscriptIndex + 15)));
+        dispatch(setFinalTranscriptIndex(Math.min(maxIndex, finalIndex + 15)));
+        dispatch(setInterimTranscriptIndex(Math.min(maxIndex, interimIndex + 15)));
       } else if (event.code === "ArrowRight") {
         event.preventDefault();
-        dispatch(setFinalTranscriptIndex(Math.min(maxIndex, finalTranscriptIndex + 5)));
-        dispatch(setInterimTranscriptIndex(Math.min(maxIndex, interimTranscriptIndex + 5)));
+        dispatch(setFinalTranscriptIndex(Math.min(maxIndex, finalIndex + 5)));
+        dispatch(setInterimTranscriptIndex(Math.min(maxIndex, interimIndex + 5)));
       }
     };
 
@@ -339,9 +469,14 @@ export const Content = () => {
     return () => {
       window.removeEventListener("keydown", handleKeyPress);
     };
-  }, [status, textElements.length, isMarkdown, finalTranscriptIndex, interimTranscriptIndex, dispatch])
+  }, [status, textElements.length, isMarkdown, dispatch])
 
-  const metaData = isMarkdown ? parseAllMetadata(rawText) : null
+  // Parsing ChordPro/YAML metadata on every render (i.e. every speech result)
+  // is pure waste: it only changes with the raw text.
+  const metaData = useMemo(
+    () => (isMarkdown ? parseAllMetadata(rawText) : null),
+    [isMarkdown, rawText],
+  )
   const [showMeta, setShowMeta] = useState(false)
   const metaRef = useRef<HTMLDivElement>(null)
 
@@ -433,43 +568,7 @@ export const Content = () => {
               dangerouslySetInnerHTML={{ __html: processedHtml }}
             />
           ) : (
-            // Render plain text elements (existing logic)
-            textElements.map((textElement, index) => {
-              // Determine which element should have the ref for scrolling
-              // Use the current transcript index for the ref
-              const currentTranscriptIndex = Math.max(finalTranscriptIndex, interimTranscriptIndex);
-              const shouldHaveRef = currentTranscriptIndex >= 0 &&
-                textElement.index === currentTranscriptIndex + 1;
-              
-              const itemProps = shouldHaveRef ? { ref: lastRef } : {}
-              return (
-                <span
-                  key={textElement.index}
-                  onClick={() => {
-                    dispatch(setFinalTranscriptIndex(index - 1))
-                    dispatch(setInterimTranscriptIndex(index - 1))
-                  }}
-                  className={
-                    finalTranscriptIndex > 0 &&
-                    textElement.index <= finalTranscriptIndex + 1
-                      ? "final-transcript"
-                      : interimTranscriptIndex > 0 &&
-                          textElement.index <= interimTranscriptIndex + 1
-                            ? "interim-transcript"
-                            : "has-text-fg"
-                  }
-                  style={{
-                    display: textElement.value.includes('\n') ? "inline" : "inline-block",
-                    margin: spanMargin(textElement),
-                    cursor: 'pointer',
-                  }}
-                  {...itemProps}
-                  dangerouslySetInnerHTML={{
-                    __html: escape(textElement.value).replace(/\n/g, "<br>"),
-                  }}
-                />
-              )
-            })
+            <PlainTextWords textElements={textElements} onWordClick={handleWordClick} />
           )}
           <div
             aria-hidden="true"

@@ -149,6 +149,20 @@ export const stopTeleprompter = (): AppThunk => dispatch => {
   dispatch(stop())
 }
 
+/**
+ * Restarts the currently loaded transcript (note, script or lyrics) from the
+ * beginning: stops the recognizer if it is running, then resets the
+ * transcription progress. The loaded content itself stays in the store, so
+ * nothing is re-fetched or re-tokenized — Content clears its DOM-side scroll
+ * and highlight state when it sees the reset.
+ */
+export const restartTeleprompter = (): AppThunk => (dispatch, getState) => {
+  if (getState().navbar.status === "started") {
+    dispatch(stopTeleprompter())
+  }
+  dispatch(resetTranscriptionIndices())
+}
+
 export const changeLanguage = (language: string): AppThunk => () => {
   if (speechRecognizer !== null) {
     speechRecognizer.setLanguage(language)

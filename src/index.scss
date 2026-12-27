@@ -715,7 +715,7 @@ div.content {
 }
 
 .interim-transcript {
-  color: var(--yellow);
+  color: var(--cyan-light);
 }
 
 /* Responsive styles */
@@ -901,8 +901,8 @@ input[type="range"] {
   }
 
   .interim-transcript {
-    color: var(--yellow);
-    background-color: rgba(255, 255, 0, 0.1);
+    color: var(--cyan-light);
+    background-color: color-mix(in srgb, var(--cyan) 10%, transparent);
   }
 }
 

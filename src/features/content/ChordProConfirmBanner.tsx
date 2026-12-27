@@ -5,7 +5,7 @@ import { selectStatus } from "../navbar/navbarSlice"
 import { hasChordProOrFrontmatter } from "../../lib/markdown-processor"
 
 // Auto-confirm the detection as "Correct" after this delay.
-const AUTO_CONFIRM_MS = 6000
+const AUTO_CONFIRM_MS = 3000
 
 const CheckIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
