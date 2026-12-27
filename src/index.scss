@@ -571,6 +571,12 @@ body.debug-sidebar-open .content-area {
   color: $yellow;
 }
 
+// The app version before the credit links: same yellow as the links, but no
+// underline (it is not a link) and normal weight to match them.
+.app-version {
+  font-weight: normal;
+}
+
 // Play button specific. The focus ring lives with the other focus rules below;
 // :disabled is inherited from .button.
 .play-button {
@@ -657,9 +663,19 @@ input[type="range"] {
   font-size: 0.85rem;
   line-height: 1.6;
 
-  strong {
+  // One dl per row (dt "Label:" + dd value). Reset the browser defaults so the
+  // rhythm stays the line-height only, as with the previous div rows.
+  dl {
+    margin: 0;
+  }
+
+  dt {
     color: var(--cyan);
     text-transform: capitalize;
+  }
+
+  dd {
+    margin-left: 0;
   }
 
   a {

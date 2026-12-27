@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from "vite"
 import react from "@vitejs/plugin-react-swc"
 import { viteSingleFile } from "vite-plugin-singlefile"
+import pkg from "./package.json"
 
 // Custom plugin to remove crossorigin attribute from style elements
 function fixStyleCrossorigin(): Plugin {
@@ -25,6 +26,10 @@ function fixStyleCrossorigin(): Plugin {
 }
 
 export default defineConfig({
+  // App version for the navbar (SemVer, see AGENTS.md → Versioning).
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+  },
   plugins: [
     react(),
     viteSingleFile({

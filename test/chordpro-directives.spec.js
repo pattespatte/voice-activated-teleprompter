@@ -347,6 +347,38 @@ And [G]grace my [D]fears relieved
     expect(popoverText).toMatch(/Originally titled/)
   })
 
+  test('metadata popover renders as a description list with a linked spotify id', async ({ page }) => {
+    await page.goto('http://localhost:5173/')
+    await page.waitForSelector('main.content-area')
+
+    const content = `{title: Test Song}
+{meta: spotify 6dfhF1BDGmhM69fnCb6wSC}
+lyrics here
+`
+    await uploadMarkdown(page, content)
+
+    await page.locator('.meta-info-button').click()
+    await page.waitForSelector('.meta-info-popover')
+    const popover = page.locator('.meta-info-popover')
+
+    // Rows are a description list: one dl per row, dt label + dd value
+    const rows = popover.locator('dl')
+    await expect(rows).toHaveCount(2) // title + spotify
+    await expect(rows.nth(0).locator('dt')).toHaveText('Title:')
+    await expect(rows.nth(1).locator('dt')).toHaveText('Spotify:')
+
+    // The spotify id becomes a track link opening in a new tab
+    const spotifyLink = popover.locator(
+      'a[href="https://open.spotify.com/track/6dfhF1BDGmhM69fnCb6wSC"]',
+    )
+    await expect(spotifyLink).toHaveText('6dfhF1BDGmhM69fnCb6wSC')
+    await expect(spotifyLink).toHaveAttribute('target', '_blank')
+    await expect(spotifyLink).toHaveAttribute('rel', 'noopener noreferrer')
+
+    // Plain values still land in the dd (title row)
+    await expect(rows.nth(0).locator('dd')).toHaveText('Test Song')
+  })
+
   test('subtitle and comment are hidden from content but shown in metadata popover', async ({ page }) => {
     await page.goto('http://localhost:5173/')
     await page.waitForSelector('main.content-area')

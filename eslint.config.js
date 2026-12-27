@@ -24,6 +24,8 @@ export default [
         Buffer: 'readonly',
         __dirname: 'readonly',
         __filename: 'readonly',
+        // Build-time constant injected by vite.config.ts `define`
+        __APP_VERSION__: 'readonly',
         module: 'readonly',
         require: 'readonly',
         exports: 'readonly',

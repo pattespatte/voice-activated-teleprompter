@@ -506,22 +506,32 @@ export const Content = () => {
           {showMeta && (
             <div className="meta-info-popover">
               {Object.entries(metaData).map(([key, value]) => (
-                <div key={key}>
-                  <strong>{key.charAt(0).toUpperCase() + key.slice(1)}:</strong>{" "}
-                  {key === "source" ? (
-                    <a href={value} target="_blank" rel="noopener noreferrer">{value}</a>
-                  ) : key === "comment" && value.includes("\n") ? (
-                    <span className="meta-info-list">
-                      {value.split("\n").map((line, i) => (
-                        <span key={i} className="meta-info-list-item">
-                          {line}
-                        </span>
-                      ))}
-                    </span>
-                  ) : (
-                    value
-                  )}
-                </div>
+                <dl key={key}>
+                  <dt>{key.charAt(0).toUpperCase() + key.slice(1)}:</dt>{" "}
+                  <dd>
+                    {key === "source" ? (
+                      <a href={value} target="_blank" rel="noopener noreferrer">{value}</a>
+                    ) : key === "spotify" ? (
+                      <a
+                        href={`https://open.spotify.com/track/${encodeURIComponent(value)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {value}
+                      </a>
+                    ) : key === "comment" && value.includes("\n") ? (
+                      <span className="meta-info-list">
+                        {value.split("\n").map((line, i) => (
+                          <span key={i} className="meta-info-list-item">
+                            {line}
+                          </span>
+                        ))}
+                      </span>
+                    ) : (
+                      value
+                    )}
+                  </dd>
+                </dl>
               ))}
             </div>
           )}

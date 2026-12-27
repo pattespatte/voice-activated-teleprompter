@@ -222,6 +222,8 @@ export const NavBar = () => {
             <div className="is-hidden-mobile">Voice-Activated Teleprompter</div>
             <div className="is-hidden-desktop">Teleprompter</div>
             <div className="is-size-6 is-hidden-mobile">
+              <span className="app-version">v{__APP_VERSION__}</span>
+              <span>&nbsp;|&nbsp;</span>
               <a
                 href="https://github.com/pattespatte/voice-activated-teleprompter"
                 className="has-text-weight-normal"

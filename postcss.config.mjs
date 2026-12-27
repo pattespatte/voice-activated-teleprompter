@@ -49,6 +49,7 @@ export default {
         "navbar-menu",
         "navbar-brand",
         "navbar-end",
+        "app-version",
         "is-active",
         "content",
         "button",

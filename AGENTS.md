@@ -27,6 +27,7 @@ Voice-activated teleprompter: Vite + React 19 + Redux Toolkit + TypeScript SPA t
 - `window.__store__` exposed on the store for speech-free console testing (README → "Silent Testing").
 - TypeScript strict mode; type-only imports via `import type`.
 - Keyboard: **P** toggles play/pause; screen-reader-only text uses `is-sr-only` class.
+- Versioning: SemVer 2.0.0, lives only in `package.json` (no release tooling, no `CHANGELOG.md`). It is exposed to the app as `__APP_VERSION__` (vite `define`, see `vite.config.ts`) and shown in the navbar. Tag each release `vX.Y.Z` on its commit; breaking content-format or `?content=` URL changes require a major bump.
 
 ## Code hygiene
 
