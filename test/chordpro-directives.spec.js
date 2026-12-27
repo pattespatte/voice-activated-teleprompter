@@ -364,8 +364,8 @@ lyrics here
     // Rows are a description list: one dl per row, dt label + dd value
     const rows = popover.locator('dl')
     await expect(rows).toHaveCount(2) // title + spotify
-    await expect(rows.nth(0).locator('dt')).toHaveText('Title:')
-    await expect(rows.nth(1).locator('dt')).toHaveText('Spotify:')
+    await expect(rows.nth(0).locator('dt')).toHaveText('Title')
+    await expect(rows.nth(1).locator('dt')).toHaveText('Spotify')
 
     // The spotify id becomes a track link opening in a new tab
     const spotifyLink = popover.locator(

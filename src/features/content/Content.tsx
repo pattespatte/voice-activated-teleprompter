@@ -507,7 +507,7 @@ export const Content = () => {
             <div className="meta-info-popover">
               {Object.entries(metaData).map(([key, value]) => (
                 <dl key={key}>
-                  <dt>{key.charAt(0).toUpperCase() + key.slice(1)}:</dt>{" "}
+                  <dt>{key.charAt(0).toUpperCase() + key.slice(1)}</dt>
                   <dd>
                     {key === "source" ? (
                       <a href={value} target="_blank" rel="noopener noreferrer">{value}</a>

@@ -657,25 +657,45 @@ input[type="range"] {
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 0.75rem 1rem;
-  min-width: 160px;
+  min-width: 320px;
+  max-width: min(480px, 90vw);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
   color: var(--grey-lighter);
   font-size: 0.85rem;
   line-height: 1.6;
 
-  // One dl per row (dt "Label:" + dd value). Reset the browser defaults so the
-  // rhythm stays the line-height only, as with the previous div rows.
+  // One dl per row, laid out like a two-column table: floated dt/dd pairs,
+  // with overflow hidden keeping each dl at its row height.
   dl {
     margin: 0;
+    overflow: hidden;
+  }
+
+  dt,
+  dd {
+    display: inline;
+    float: left;
   }
 
   dt {
+    clear: left;
+    width: 5.5rem;
+    padding-right: 0.5rem;
+    font-weight: bold;
     color: var(--cyan);
     text-transform: capitalize;
+
+    &::after {
+      content: ":";
+    }
   }
 
   dd {
     margin-left: 0;
+    // 5.5rem dt + its 0.5rem padding: keeps long values wrapping in the value
+    // column instead of under the label.
+    width: calc(100% - 6rem);
+    word-break: break-word;
   }
 
   a {
