@@ -437,6 +437,50 @@ The [D] Camptown ladies sing this song,
     expect(html).toMatch(/<ruby><span[^>]*>wake<\/span><rt>Dm<\/rt><\/ruby>/)
   })
 
+  test('a chord inside a word keeps the whole word addressable', async ({ page }) => {
+    await page.goto('http://localhost:5173/')
+    await page.waitForSelector('main.content-area')
+
+    const content = `{t: Split}
+[A]When I'm walking bes[D]ide h[E]er, l[G]ucky
+[A]be[D]side walk[D]ing
+[D]side and [C] word
+`
+    await uploadMarkdown(page, content)
+
+    const rendered = page.locator('.markdown-content')
+    // No word is broken into stray fragments: every token is one span
+    const words = await rendered.locator('span[data-word-index]').allTextContents()
+    expect(words.join(' ')).toBe(
+      'When I m walking beside her lucky beside walking side and word',
+    )
+
+    // The chord is centred over the whole word, not a fragment of it
+    const html = await rendered.innerHTML()
+    expect(html).toMatch(/<ruby><span[^>]*>beside<\/span><rt>D<\/rt><\/ruby>/)
+    expect(html).toMatch(/<ruby><span[^>]*>her<\/span>,?<rt>E<\/rt><\/ruby>/)
+    expect(html).toMatch(/<ruby><span[^>]*>lucky<\/span><rt>G<\/rt><\/ruby>/)
+    // Chord cluster on one word joins, as elsewhere
+    expect(html).toMatch(/<ruby><span[^>]*>beside<\/span><rt>A \/ D<\/rt><\/ruby>/)
+    // Split word at end of line
+    expect(html).toMatch(/<ruby><span[^>]*>walking<\/span><rt>D<\/rt><\/ruby>/)
+    // Leading and space-separated chords are unchanged
+    expect(html).toMatch(/<ruby><span[^>]*>side<\/span><rt>D<\/rt><\/ruby>/)
+    expect(html).toMatch(/<ruby><span[^>]*>word<\/span><rt>C<\/rt><\/ruby>/)
+
+    // The span index matches the word's token index in the speech reference
+    const besideIndex = await rendered
+      .locator('span[data-word-index]', { hasText: /^beside$/ })
+      .first()
+      .getAttribute('data-word-index')
+    expect(
+      await page.evaluate((i) => {
+        const elements = window.__store__.getState().content.textElements
+        return elements[i].value
+      }, Number(besideIndex)),
+    ).toBe('beside')
+  })
+
   test('ChordPro file extensions go through the ChordPro pipeline; .txt stays plain', async ({ page }) => {
     await page.goto('http://localhost:5173/')
     await page.waitForSelector('main.content-area')

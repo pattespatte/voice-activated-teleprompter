@@ -628,6 +628,11 @@ const CHORD_STRIP_REGEX = new RegExp('\\[' + CHORD_SOURCE + '\\]', 'g')
 // style in real-world ChordPro files, and it belongs to that next word.
 const FIRST_WORD_REGEX = /^(\s*)(\S+)(.*)/
 
+// Same character class the tokenizer treats as part of a word.
+const WORD_CHAR_REGEX = /[A-Za-zÀ-ÿА-Яа-я0-9_]/
+// Trailing word fragment of a text piece: "walking bes" → "bes".
+const TRAILING_WORD_REGEX = /^(.*?)(\w+)$/
+
 /**
  * Processes chords in ChordPro inline format [G]word.
  * Uses HTML <ruby> elements to position chords above words natively.
@@ -648,12 +653,18 @@ const processChords = (content: string): string => {
     let remaining = line
     let hasChords = false
     const pendingChords: string[] = []
+    // Start of a word split by a chord ("bes[D]ide" → "bes"): held back so
+    // the ruby base is the whole word. A split fragment is no token, so the
+    // word-span injector would otherwise leave the word without an index.
+    let splitPrefix = ''
 
     const emitRuby = (word: string): string => {
       const chordText = pendingChords.join(' / ')
       pendingChords.length = 0
       hasChords = true
-      return `<ruby>${word}<rt>${chordText}</rt></ruby>`
+      const wholeWord = splitPrefix + word
+      splitPrefix = ''
+      return `<ruby>${wholeWord}<rt>${chordText}</rt></ruby>`
     }
 
     // Chord cluster with no following word: emit one ruby per chord instead
@@ -679,7 +690,8 @@ const processChords = (content: string): string => {
           if (wordMatch) {
             result += wordMatch[1] + emitRuby(wordMatch[2]) + wordMatch[3]
           } else {
-            result += remaining + emitPendingChordRubys()
+            result += splitPrefix + remaining + emitPendingChordRubys()
+            splitPrefix = ''
           }
         } else {
           result += remaining
@@ -688,8 +700,18 @@ const processChords = (content: string): string => {
       }
 
       // Emit text before the chord
-      if (match.index > 0) {
-        const before = remaining.substring(0, match.index)
+      let before = remaining.substring(0, match.index)
+      const afterChord = remaining.substring(match.index + match[0].length)
+      let fragment = ''
+      if (WORD_CHAR_REGEX.test(afterChord[0] || '')) {
+        // Chord inside a word: hold its start back for the ruby base
+        const splitMatch = before.match(TRAILING_WORD_REGEX)
+        if (splitMatch) {
+          fragment = splitMatch[2]
+          before = splitMatch[1]
+        }
+      }
+      if (before.length > 0) {
         if (pendingChords.length > 0) {
           // Attach pending chords to first word in 'before'
           const wordMatch = before.match(FIRST_WORD_REGEX)
@@ -702,6 +724,7 @@ const processChords = (content: string): string => {
           result += before
         }
       }
+      splitPrefix += fragment
 
       // Buffer the chord
       pendingChords.push(match[0].slice(1, -1))
