@@ -28,7 +28,7 @@ import {
   selectUiStrings,
 } from "./navbarSlice"
 import { SUPPORTED_LOCALES } from "../../lib/locale"
-import { hasRichTextExtension, RICH_TEXT_EXTENSIONS } from "../../lib/markdown-processor"
+import { hasRichTextExtension } from "../../lib/markdown-processor"
 
 import {
   resetTranscriptionIndices,
@@ -278,10 +278,12 @@ export const NavBar = () => {
                     {status === "editing" ? ui.save : ui.edit}
                   </span>
                 </button>
+                {/* No accept filter: iPadOS doesn't recognise .cho-family
+                    extensions, so the system picker would gray them out.
+                    handleFileUpload validates the filename instead. */}
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept={[".txt", ...RICH_TEXT_EXTENSIONS.map(ext => `.${ext}`)].join(",")}
                   onChange={handleFileUpload}
                   style={{ display: "none" }}
                   aria-hidden="true"
